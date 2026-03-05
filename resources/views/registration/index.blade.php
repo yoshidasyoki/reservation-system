@@ -1,16 +1,8 @@
-<!DOCTYPE html>
-<html lang="ja">
+@extends('default.layout')
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta http-equiv="X-UA-Compatible" content="ie=edge">
-    <link href="https://unpkg.com/sanitize.css" rel="stylesheet" />
-    @vite('resources/css/app.css')
-    <title>ユーザ登録</title>
-</head>
-
-<body class="bg-gray-100">
+@section('title', '新規ユーザ登録')
+@section('content')
+<div class="bg-gray-100">
     <div class="flex items-center justify-center min-h-screen">
         <div class="w-full max-w-md">
             <div class="bg-white border border-gray-200 rounded-2xl px-12 py-8 shadow">
@@ -18,7 +10,7 @@
                     新規ユーザ登録
                 </h2>
 
-                <form action="{{ route('register') }}" method="POST">
+                <form action="{{ route('register.store') }}" method="POST">
                     @csrf
                     <div class="my-6 space-y-2">
                         <div>
@@ -85,14 +77,14 @@
                         登録
                     </button>
                 </form>
+                <p class="text-center mt-4">
+                    <a href="{{ route('login') }}" class="text-gray-600 hover:underline">
+                        ログインはこちら
+                    </a>
+                </p>
             </div>
-            <p class="text-center mt-4">
-                <a href="{{ route('login') }}" class="text-gray-600 hover:underline">
-                    ログインはこちら
-                </a>
-            </p>
         </div>
     </div>
-</body>
+</div>
 
-</html>
+@endsection
