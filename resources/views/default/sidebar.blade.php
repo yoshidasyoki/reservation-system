@@ -1,0 +1,51 @@
+<aside class="w-64 bg-gray-800 text-gray-200 flex flex-col">
+
+    <div class="px-8 py-6 text-lg font-bold border-b border-gray-700">
+        予約ページ
+    </div>
+
+    <nav class="flex-1 p-8 space-y-1">
+        <p class="text-xs text-gray-400 mb-2">メニュー</p>
+
+        @if (Auth::check())
+            <a href="{{ route('home') }}"
+            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('home')
+            ])>
+                トップ
+            </a>
+            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+                アカウント
+            </a>
+            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+                予約追加
+            </a>
+            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+                履歴
+            </a>
+        @else
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                トップ
+            </a>
+            <a href="{{ route('login') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                ログイン
+            </a>
+            <a href="{{ route('register') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                新規登録
+            </a>
+        @endif
+    </nav>
+
+    @if (Auth::check())
+        <div class="p-8 border-t border-gray-700 space-y-1">
+
+            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+                管理者はこちら
+            </a>
+            <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                ログアウト
+            </a>
+
+        </div>
+    @endif
+</aside>

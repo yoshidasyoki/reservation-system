@@ -1,0 +1,49 @@
+.fc-day-sat {
+  color: rgb(93, 142, 240);
+}
+
+.fc-day-sun {
+  color: red;
+}
+
+.fc-bg-event.holiday {
+  opacity: 1;
+  background-color: transparent;
+  color: rgb(148, 148, 148);
+}
+
+.fc-daygrid-day:has(.holiday) .fc-daygrid-day-number {
+  color: red;
+}
+
+.fc .fc-button-primary {
+  background-color: transparent;
+  border-color: gray;
+  color: gray;
+}
+
+.fc .fc-button-primary:hover {
+  background-color: #f3f4f6;
+  border-color: gray;
+  color: gray;
+}
+
+.fc .fc-button-primary:focus {
+  box-shadow: none;
+}
+
+.fc-prev-button > span,
+.fc-next-button > span {
+  display: flex;
+  align-items: center;
+}
+
+.fc-prev-button:hover,
+.fc-next-button:hover {
+  background: #f3f4f6;
+}
+
+.fc-prev-button:active {
+  border: none;
+  background: transparent;
+}

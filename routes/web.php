@@ -9,10 +9,6 @@ use App\Http\Controllers\HomeController;
 //     return view('welcome');
 // });
 
-Route::get('/hello', function () {
-    return view('hello');
-});
-
 // トップページ
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
