@@ -10,7 +10,7 @@
                     新規ユーザ登録
                 </h2>
 
-                <form action="{{ route('register.store') }}" method="POST">
+                <form action="{{ route('user.store') }}" method="POST">
                     @csrf
                     <div class="my-6 space-y-2">
                         <div>

@@ -56,7 +56,7 @@
                     </form>
 
                     <p class="text-center mt-4">
-                        <a href="{{ route('register') }}" class="text-gray-600 hover:underline">
+                        <a href="{{ route('user.create') }}" class="text-gray-600 hover:underline">
                             新規登録はこちら
                         </a>
                     </p>

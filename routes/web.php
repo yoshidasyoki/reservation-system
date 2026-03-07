@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\RegisterContoller;
+use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\HomeController;
 
@@ -13,8 +13,10 @@ use App\Http\Controllers\HomeController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ユーザの新規登録
-Route::get('/register', [RegisterContoller::class, 'index'])->name('register');
-Route::post('/register', [RegisterContoller::class, 'store'])->name('register.store');
+// Route::get('/register', [UserContoller::class, 'index'])->name('register');
+// Route::post('/register', [UserContoller::class, 'store'])->name('register.store');
+
+Route::resource('user', UserController::class);
 
 // ログイン
 Route::get('/login', [LoginController::class, 'index'])->name('login');

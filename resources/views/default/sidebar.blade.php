@@ -30,7 +30,7 @@
             <a href="{{ route('login') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
                 ログイン
             </a>
-            <a href="{{ route('register') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+            <a href="{{ route('user.create') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
                 新規登録
             </a>
         @endif
