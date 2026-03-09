@@ -15,7 +15,26 @@
 </head>
 
 <body>
-    @yield('content')
+    <div class="flex justify-center">
+        <x-message></x-message>
+    </div>
+
+    <div class="bg-gray-100">
+        <div class="flex items-center justify-center min-h-screen">
+
+            <div class="w-full max-w-md">
+                <div class="bg-white border border-gray-200 rounded-2xl px-18 py-12 shadow">
+
+                    <h2 class="text-center text-2xl text-gray-600 font-bold mb-6">
+                        @yield('card-title')
+                    </h2>
+
+                    @yield('card-content')
+
+                </div>
+            </div>
+        </div>
+    </div>
 </body>
 
 </html>

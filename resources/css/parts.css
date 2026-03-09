@@ -1,0 +1,31 @@
+.message {
+  animation: fadeout 3s forwards;
+  @apply absolute top-15 border border-green-400 rounded bg-green-100 w-65 h-15 flex items-center justify-center
+}
+
+@keyframes fadeout {
+  0% {
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.input-form {
+  @apply bg-gray-50 rounded px-3 py-1 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300;
+}
+
+.exe-btn {
+  @apply bg-sky-400 text-white font-bold py-2 rounded hover:bg-sky-500 transition-all duration-300 cursor-pointer
+}
+
+.cancel-btn {
+  @apply bg-gray-400 text-white font-bold py-2 rounded hover:bg-gray-500 transition-all duration-300 cursor-pointer
+}

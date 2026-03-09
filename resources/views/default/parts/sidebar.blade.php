@@ -14,7 +14,10 @@
             ])>
                 トップ
             </a>
-            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+            <a href="{{ route('user.show', ['user' => Auth::id()]) }}"
+            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('user.show')
+            ])>
                 アカウント
             </a>
             <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
