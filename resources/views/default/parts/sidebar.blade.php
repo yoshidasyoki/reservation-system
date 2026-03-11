@@ -20,7 +20,10 @@
             ])>
                 アカウント
             </a>
-            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+            <a href="{{ route('reservation.create') }}"
+            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('reservation.create')
+            ])>
                 予約追加
             </a>
             <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">

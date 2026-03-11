@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\ReservationController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -12,11 +13,11 @@ use App\Http\Controllers\HomeController;
 // トップページ
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
-// ユーザの新規登録
-// Route::get('/register', [UserContoller::class, 'index'])->name('register');
-// Route::post('/register', [UserContoller::class, 'store'])->name('register.store');
-
+// ユーザ関連の操作
 Route::resource('user', UserController::class);
+
+// 予約操作
+Route::resource('reservation', ReservationController::class);
 
 // ログイン
 Route::get('/login', [LoginController::class, 'index'])->name('login');

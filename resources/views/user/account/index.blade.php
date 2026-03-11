@@ -1,4 +1,7 @@
 @extends('default.layouts.page')
+@section('title', 'アカウント情報')
+
+@endsection
 @section('content-title', 'アカウント情報')
 
 @section('content')
@@ -55,5 +58,5 @@
                 </form>
             </div>
         </div>
-
-    @endsection
+    </div>
+@endsection

@@ -3,6 +3,8 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class UserRequest extends FormRequest
 {
@@ -21,13 +23,29 @@ class UserRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
-            'name' => ['required', 'string', 'max:50'],
-            'group' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'unique:users,email'],
-            'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'pres_pass' => ['required'],
-        ];
+        $resource = $this->query('resource');
+
+        switch ($resource) {
+            case 'personal-info':
+                return [
+                    'name' => ['required', 'string', 'max:50'],
+                    'group' => ['required', 'string', 'max:100'],
+                ];
+            case 'email':
+                return [
+                    'email' => [
+                        'required', 'email',
+                        Rule::unique('users')->ignore(Auth::id())],
+                    'password' => 'required',
+                ];
+            case 'password':
+                return [
+                    'password' => ['required', 'string', 'min:8', 'confirmed'],
+                    'pres_pass' => 'required',
+                ];
+            default:
+                return [];
+        }
     }
 
     public function messages()
@@ -40,6 +58,7 @@ class UserRequest extends FormRequest
             'email.required' => 'メールアドレスは必須です。',
             'email.email' => '入力形式に誤りがあります。',
             'email.unique' => 'このメールアドレスは既に使用されています。',
+            'pres_pass.required' => 'パスワードは必須です。',
             'password.required' => 'パスワードは必須です。',
             'password.min' => '8文字以上で入力してください。',
             'password.confirmed' => '確認パスワードと一致しません。',
