@@ -3,10 +3,13 @@
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 use Carbon\Carbon;
 
 class ReservationRequest extends FormRequest
 {
+    private string $dateFormat = 'Y-m-d H:i';
+
     /**
      * Determine if the user is authorized to make this request.
      */
@@ -29,9 +32,16 @@ class ReservationRequest extends FormRequest
             $this->input('end_minute'),
         );
 
+        $runTimeHour =
+            $this->input('run_time_hour') !== null ? (float)$this->input('run_time_hour') : null;
+        $runTimeMinute =
+            $this->input('run_time_minute') !== null ? (float)$this->input('run_time_minute') : null;
+
         $this->merge([
             'start' => $start,
             'end' => $end,
+            'run_time_hour' => $runTimeHour,
+            'run_time_minute' => $runTimeMinute,
         ]);
     }
 
@@ -44,8 +54,10 @@ class ReservationRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:30'],
-            'start' => ['required'],
-            'end' => ['required'],
+            'start' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
+            'end' => ['required',  Rule::date()->after('start')],
+            'run_time_hour' => ['required', 'integer', 'gte:0'],
+            'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
         ];
     }
@@ -55,21 +67,32 @@ class ReservationRequest extends FormRequest
         return [
             'title.required' => 'タイトルは必須です',
             'title.max' => '30字以内で入力してください',
-            'start' => '予約開始時刻は必須です',
-            'end' => '予約終了時刻は必須です',
+            'start.required' => '予約開始時刻は必須です',
+            'start.after_or_equal' => '現在時刻より過去の予約はできません',
+            'end.required' => '予約終了時刻は必須です',
+            'end.after' => '開始日時以降の値を入力してください',
+            'run_time_hour.required' => '稼働時間は必須です',
+            'run_time_hour.integer' => '入力値を確認ください',
+            'run_time_hour.gte' => '入力値を確認ください',
+            'run_time_minute.required' => '稼働時間は必須です',
+            'run_time_minute.integer' => '入力値を確認ください',
+            'run_time_minute.gte' => '入力値を確認ください',
+            'run_time_minute.lte' => '入力値を確認ください',
             'comment' => '備考欄は250字以内で入力してください',
         ];
     }
 
-    private function generateDateStr(?string $day, ?string $hour, ?string $minute, string $format = 'Y-m-d H:i')
+    private function generateDateStr(?string $day, ?int $hour, ?int $minute)
     {
         if (is_null($day) || is_null($hour) || is_null($minute)) {
             return null;
         }
 
+        $hour = sprintf('%02d', $hour);
+        $minute = sprintf('%02d', $minute);
         return Carbon::createFromFormat(
-            $format,
+            $this->dateFormat,
             "{$day} {$hour}:{$minute}"
-        )->format($format);
+        )->format($this->dateFormat);
     }
 }
