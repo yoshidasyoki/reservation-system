@@ -38,8 +38,8 @@ class ReservationRequest extends FormRequest
             $this->input('run_time_minute') !== null ? (float)$this->input('run_time_minute') : null;
 
         $this->merge([
-            'start' => $start,
-            'end' => $end,
+            'start_datetime' => $start,
+            'end_datetime' => $end,
             'run_time_hour' => $runTimeHour,
             'run_time_minute' => $runTimeMinute,
         ]);
@@ -54,8 +54,8 @@ class ReservationRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:30'],
-            'start' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
-            'end' => ['required',  Rule::date()->after('start')],
+            'start_datetime' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
+            'end_datetime' => ['required',  Rule::date()->after('start_datetime')],
             'run_time_hour' => ['required', 'integer', 'gte:0'],
             'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
@@ -67,10 +67,10 @@ class ReservationRequest extends FormRequest
         return [
             'title.required' => 'タイトルは必須です',
             'title.max' => '30字以内で入力してください',
-            'start.required' => '予約開始時刻は必須です',
-            'start.after_or_equal' => '現在時刻より過去の予約はできません',
-            'end.required' => '予約終了時刻は必須です',
-            'end.after' => '開始日時以降の値を入力してください',
+            'start_datetime.required' => '予約開始時刻は必須です',
+            'start_datetime.after_or_equal' => '現在時刻より過去の予約はできません',
+            'end_datetime.required' => '予約終了時刻は必須です',
+            'end_datetime.after' => '開始日時以降の値を入力してください',
             'run_time_hour.required' => '稼働時間は必須です',
             'run_time_hour.integer' => '入力値を確認ください',
             'run_time_hour.gte' => '入力値を確認ください',

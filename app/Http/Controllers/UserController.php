@@ -4,7 +4,8 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
-use App\Http\Requests\UserRequest;
+use App\Http\Requests\UserRequests\CreateRequest;
+use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
 
 class UserController extends Controller
@@ -28,7 +29,7 @@ class UserController extends Controller
     /**
      * Store a newly created resource in storage.
      */
-    public function store(UserRequest $request)
+    public function store(CreateRequest $request)
     {
         $form = $request->validated();
         $form['password'] = Hash::make($request->password);
@@ -65,7 +66,7 @@ class UserController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(UserRequest $request, string $id)
+    public function update(UpdateRequest $request, string $id)
     {
         $resource = $request->query('resource');
         $form = $request->validated();

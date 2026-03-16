@@ -43,8 +43,8 @@
 
                 <span class="px-4">から</span>
 
-                @if ($errors->has('start'))
-                    <p class="val-error">※ {{ $errors->first('start') }}</p>
+                @if ($errors->has('start_datetime'))
+                    <p class="val-error">※ {{ $errors->first('start_datetime') }}</p>
                 @endif
             </div>
 
@@ -75,8 +75,8 @@
 
                 <span class="px-4">まで</span>
 
-                @if ($errors->has('end'))
-                    <p class="val-error">※ {{ $errors->first('end') }}</p>
+                @if ($errors->has('end_datetime'))
+                    <p class="val-error">※ {{ $errors->first('end_datetime') }}</p>
                 @endif
             </div>
 
