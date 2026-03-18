@@ -11,10 +11,10 @@ class Reservation extends Model
 
     protected $fillable = [
         'user_id',
-        'approval_status_id',
+        'status',
         'title',
-        'start_datetime',
-        'end_datetime',
+        'start',
+        'end',
         'run_time',
         'comment',
     ];

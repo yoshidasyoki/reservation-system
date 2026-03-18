@@ -36,7 +36,7 @@ class UserController extends Controller
 
         $user = new User();
         $user->fill($form)->save();
-        return redirect()->route('login')->with('success', 'ユーザ登録が完了しました。');
+        return redirect()->route('login')->with('success', '登録が完了しました');
     }
 
     /**

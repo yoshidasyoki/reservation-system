@@ -1,3 +1,12 @@
+/* カレンダーの日付デザインに関する設定 */
+.fc-daygrid-day-number {
+  font-size: 12px;
+}
+
+.fc-event {
+  font-size: 12px;
+}
+
 .fc-day-sat {
   color: rgb(93, 142, 240);
 }
@@ -16,6 +25,7 @@
   color: red;
 }
 
+/* カレンダーまわりのボタンのレイアウト設定 */
 .fc .fc-button-primary {
   background-color: transparent;
   border-color: gray;
@@ -46,4 +56,44 @@
 .fc-prev-button:active {
   border: none;
   background: transparent;
+}
+
+.fc-more-popover-misc {
+  display: none;
+}
+
+/* 予約アイテムのデザイン設定 */
+.fc-event-time {
+  color: black;
+  display: none;
+}
+
+.fc-event {
+  border: none !important;
+  background: transparent !important;
+}
+
+.event-pending.fc-event {
+  color: rgb(146, 146, 146);
+}
+
+.event-pending .fc-daygrid-event-dot {
+  border-color: #b0b0b0;
+}
+
+.event-pending .fc-event-title-container {
+  background-color: #b0b0b0;
+  border: none;
+}
+
+.event-approved.fc-event {
+  color: rgb(77, 77, 77);
+}
+
+.event-approved .fc-daygrid-event-dot {
+  border-color: #00b7ff;
+}
+
+.event-approved .fc-event-title-container {
+  background-color: #00b7ff;
 }

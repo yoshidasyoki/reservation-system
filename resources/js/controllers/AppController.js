@@ -1,11 +1,12 @@
-import { ReservationSender } from "../models/ReservationSender.js";
+// import { ReservationSender } from "../models/ReservationSender.js";
+import { CalendarManager } from '../views/CalendarManager.js';
 
 export class AppController {
   constructor() {
-    this.sender = new ReservationSender();
+    this.calendarManager = new CalendarManager();
   }
 
   run() {
-    this.sender.run();
+    this.calendarManager.run();
   }
 }

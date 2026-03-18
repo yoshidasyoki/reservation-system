@@ -1,4 +1,4 @@
-<aside class="w-64 bg-gray-800 text-gray-200 flex flex-col">
+<aside class="w-64 bg-gray-800 text-gray-200 flex flex-col h-screen">
 
     <div class="px-8 py-6 text-lg font-bold border-b border-gray-700">
         予約ページ

@@ -23,13 +23,11 @@ class ReservationRequest extends FormRequest
         $start = $this->generateDateStr(
             $this->input('start_day'),
             $this->input('start_hour'),
-            $this->input('start_minute'),
         );
 
         $end = $this->generateDateStr(
             $this->input('end_day'),
             $this->input('end_hour'),
-            $this->input('end_minute'),
         );
 
         $runTimeHour =
@@ -38,8 +36,8 @@ class ReservationRequest extends FormRequest
             $this->input('run_time_minute') !== null ? (float)$this->input('run_time_minute') : null;
 
         $this->merge([
-            'start_datetime' => $start,
-            'end_datetime' => $end,
+            'start' => $start,
+            'end' => $end,
             'run_time_hour' => $runTimeHour,
             'run_time_minute' => $runTimeMinute,
         ]);
@@ -54,8 +52,8 @@ class ReservationRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:30'],
-            'start_datetime' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
-            'end_datetime' => ['required',  Rule::date()->after('start_datetime')],
+            'start' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
+            'end' => ['required',  Rule::date()->after('start')],
             'run_time_hour' => ['required', 'integer', 'gte:0'],
             'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
@@ -67,10 +65,10 @@ class ReservationRequest extends FormRequest
         return [
             'title.required' => 'タイトルは必須です',
             'title.max' => '30字以内で入力してください',
-            'start_datetime.required' => '予約開始時刻は必須です',
-            'start_datetime.after_or_equal' => '現在時刻より過去の予約はできません',
-            'end_datetime.required' => '予約終了時刻は必須です',
-            'end_datetime.after' => '開始日時以降の値を入力してください',
+            'start.required' => '予約開始時刻は必須です',
+            'start.after_or_equal' => '現在時刻より過去の予約はできません',
+            'end.required' => '予約終了時刻は必須です',
+            'end.after' => '開始日時以降の値を入力してください',
             'run_time_hour.required' => '稼働時間は必須です',
             'run_time_hour.integer' => '入力値を確認ください',
             'run_time_hour.gte' => '入力値を確認ください',
@@ -82,17 +80,16 @@ class ReservationRequest extends FormRequest
         ];
     }
 
-    private function generateDateStr(?string $day, ?int $hour, ?int $minute)
+    private function generateDateStr(?string $day, ?int $hour)
     {
-        if (is_null($day) || is_null($hour) || is_null($minute)) {
+        if (is_null($day) || is_null($hour)) {
             return null;
         }
 
         $hour = sprintf('%02d', $hour);
-        $minute = sprintf('%02d', $minute);
         return Carbon::createFromFormat(
             $this->dateFormat,
-            "{$day} {$hour}:{$minute}"
+            "{$day} {$hour}:00"
         )->format($this->dateFormat);
     }
 }

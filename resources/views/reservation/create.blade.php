@@ -31,7 +31,7 @@
                 </select>
                 <span>時</span>
 
-                <select name="start_minute" id="start_minute" class="input-form w-16">
+                {{-- <select name="start_minute" id="start_minute" class="input-form w-16">
                     @for ($i = 0; $i < 60; $i += 30)
                         <option value="{{ $i }}"
                         @if ($i === (int)old('start_minute', '00')) selected @endif>
@@ -39,12 +39,12 @@
                         </option>
                     @endfor
                 </select>
-                <span>分</span>
+                <span>分</span> --}}
 
                 <span class="px-4">から</span>
 
-                @if ($errors->has('start_datetime'))
-                    <p class="val-error">※ {{ $errors->first('start_datetime') }}</p>
+                @if ($errors->has('start'))
+                    <p class="val-error">※ {{ $errors->first('start') }}</p>
                 @endif
             </div>
 
@@ -63,7 +63,7 @@
                 </select>
                 <span>時</span>
 
-                <select name="end_minute" id="end_minute" class="input-form w-16">
+                {{-- <select name="end_minute" id="end_minute" class="input-form w-16">
                     @for ($i = 0; $i < 60; $i += 30)
                         <option value="{{ $i }}"
                         @if ($i === (int)old('end_minute', '30')) selected @endif>
@@ -71,12 +71,12 @@
                         </option>
                     @endfor
                 </select>
-                <span>分</span>
+                <span>分</span> --}}
 
                 <span class="px-4">まで</span>
 
-                @if ($errors->has('end_datetime'))
-                    <p class="val-error">※ {{ $errors->first('end_datetime') }}</p>
+                @if ($errors->has('end'))
+                    <p class="val-error">※ {{ $errors->first('end') }}</p>
                 @endif
             </div>
 

@@ -7,17 +7,34 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use App\Http\Requests\ReservationRequest;
 use App\Models\Reservation;
+use Carbon\Carbon;
 use Exception;
-use PDOException;
 
 class ReservationController extends Controller
 {
+    public function fetchRsv(Request $request)
+    {
+        $start = Carbon::parse($request->query('start'))
+            ->setTimezone('Asia/Tokyo')
+            ->format('Y-m-d H:i');
+        $end = Carbon::parse($request->query('end'))
+            ->setTimezone('Asia/Tokyo')
+            ->format('Y-m-d H:i');
+
+        return Reservation::select('title', 'users.name as user', 'status', 'start', 'end')
+            ->join('users', 'users.id', '=', 'reservations.user_id')
+            ->where('start', '>=', $start)
+            ->where('end', '<=', $end)
+            ->whereIn('status', ['pending', 'approved'])
+            ->get();
+    }
+
     /**
      * Display a listing of the resource.
      */
     public function index()
     {
-        //
+
     }
 
     /**
@@ -35,14 +52,14 @@ class ReservationController extends Controller
     {
         $form = $request->validated();
         $form['user_id'] = Auth::id();
-        $form['approval_status_id'] = 1;
+        $form['status'] = 'rejected';
         $form['run_time'] = $request->input('run_time_hour') * 60 + $request->input('run_time_minute');
 
         try {
             DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
             DB::transaction(function () use ($form) {
-                $reservation = Reservation::where('start_datetime', '<', $form['end_datetime'])
-                    ->where('end_datetime', '>', $form['start_datetime'])
+                $reservation = Reservation::where('start', '<', $form['end'])
+                    ->where('end', '>', $form['start'])
                     ->exists();
 
                 if ($reservation) {

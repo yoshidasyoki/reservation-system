@@ -14,12 +14,12 @@ return new class extends Migration
         Schema::create('reservations', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained();
-            $table->foreignId('approval_status_id')->constrained();
             $table->string('title', 30);
-            $table->timestamp('start_datetime');
-            $table->timestamp('end_datetime');
+            $table->timestamp('start');
+            $table->timestamp('end');
             $table->unsignedInteger('run_time');
             $table->text('comment')->nullable();
+            $table->string('status');
             $table->timestamps();
             $table->softDeletes();
         });

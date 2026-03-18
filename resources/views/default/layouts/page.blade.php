@@ -20,19 +20,19 @@
         <x-message></x-message>
     </div>
 
-    <div class="flex h-screen overflow-hidden">
+    <div class="flex">
         {{-- サイドバー --}}
-        @include('default.parts.sidebar')
+        <div class="h-full sticky top-0">
+            @include('default.parts.sidebar')
+        </div>
 
-        {{-- メインコンテンツ --}}
         <div class="flex flex-col flex-1 bg-gray-100">
             <header class="p-5 border-b border-gray-400">
                 <h2 class="px-6 text-2xl text-gray-600">@yield('content-title')</h2>
             </header>
 
-            <main class="overflow-auto">
-                @yield('content')
-            </main>
+            {{-- メインコンテンツ --}}
+            @yield('content');
 
         </div>
 
