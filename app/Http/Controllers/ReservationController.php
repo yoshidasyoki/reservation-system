@@ -52,7 +52,7 @@ class ReservationController extends Controller
     {
         $form = $request->validated();
         $form['user_id'] = Auth::id();
-        $form['status'] = 'rejected';
+        $form['status'] = 'approved';
         $form['run_time'] = $request->input('run_time_hour') * 60 + $request->input('run_time_minute');
 
         try {
@@ -60,6 +60,7 @@ class ReservationController extends Controller
             DB::transaction(function () use ($form) {
                 $reservation = Reservation::where('start', '<', $form['end'])
                     ->where('end', '>', $form['start'])
+                    ->whereNotIn('status', ['rejected'])
                     ->exists();
 
                 if ($reservation) {
