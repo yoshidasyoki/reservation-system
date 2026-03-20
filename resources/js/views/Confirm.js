@@ -1,0 +1,32 @@
+export class Confirm {
+  constructor() {
+    this.confirmList = [
+      {
+        elsName: '.js-update-confirm',
+        message: '予約を変更します。よろしいでしょうか？',
+      },
+      {
+        elsName: '.js-cancel-confirm',
+        message: '予約を取消します。よろしいでしょうか？',
+      },
+    ];
+  }
+
+  run() {
+    this.confirmList.forEach((item) => {
+      const confirmEls = document.querySelectorAll(item.elsName);
+
+      if (confirmEls.length === 0) return;
+
+      confirmEls.forEach((confirmEl) => {
+        confirmEl.addEventListener('click', (e) => {
+          if (!confirm(item.message)) {
+            e.preventDefault()
+          }
+        });
+
+        return;
+      });
+    });
+  }
+}

@@ -26,13 +26,13 @@
             @include('default.parts.sidebar')
         </div>
 
-        <div class="flex flex-col flex-1 bg-gray-100">
+        <div class="flex flex-col flex-1 bg-gray-100 h-screen">
             <header class="p-5 border-b border-gray-400">
                 <h2 class="px-6 text-2xl text-gray-600">@yield('content-title')</h2>
             </header>
 
             {{-- メインコンテンツ --}}
-            @yield('content');
+            @yield('content')
 
         </div>
 

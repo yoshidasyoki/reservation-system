@@ -31,16 +31,6 @@
                 </select>
                 <span>時</span>
 
-                {{-- <select name="start_minute" id="start_minute" class="input-form w-16">
-                    @for ($i = 0; $i < 60; $i += 30)
-                        <option value="{{ $i }}"
-                        @if ($i === (int)old('start_minute', '00')) selected @endif>
-                            {{ sprintf('%02d', $i) }}
-                        </option>
-                    @endfor
-                </select>
-                <span>分</span> --}}
-
                 <span class="px-4">から</span>
 
                 @if ($errors->has('start'))
@@ -62,16 +52,6 @@
                     @endfor
                 </select>
                 <span>時</span>
-
-                {{-- <select name="end_minute" id="end_minute" class="input-form w-16">
-                    @for ($i = 0; $i < 60; $i += 30)
-                        <option value="{{ $i }}"
-                        @if ($i === (int)old('end_minute', '30')) selected @endif>
-                            {{ sprintf('%02d', $i) }}
-                        </option>
-                    @endfor
-                </select>
-                <span>分</span> --}}
 
                 <span class="px-4">まで</span>
 

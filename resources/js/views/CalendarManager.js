@@ -9,6 +9,10 @@ export class CalendarManager {
   }
 
   run() {
+    if (!this.calendarEl) {
+      return;
+    }
+
     const calendar = this.#createCalendar();
     document.addEventListener('DOMContentLoaded', async () => {
       calendar.render();
@@ -63,8 +67,11 @@ export class CalendarManager {
         const response = await fetch(`/reservation/fetch/rsv?start=${start}&end=${end}`);
         const rsvsJson = await response.json();
 
-        const result = rsvsJson.map(rsvJson => {
+        const result = rsvsJson
+        .sort((a, b) => new Date(a.start) - new Date(b.start))
+        .map(rsvJson => {
           let className = '';
+
           switch (rsvJson.status) {
             case 'pending':
               className = 'event-pending';
@@ -81,12 +88,10 @@ export class CalendarManager {
             title: `${startTime}-${endTime}時 ${rsvJson.title}`,
             start: rsvJson.start,
             end: rsvJson.end,
-            // ...rsvJson,
             classNames: [className]
           }
         });
 
-        console.log(result);
         successCallback(result);
       },
     });
