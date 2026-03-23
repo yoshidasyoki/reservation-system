@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Http\Requests;
+namespace App\Http\Requests\ReservationRequests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,16 +30,11 @@ class ReservationRequest extends FormRequest
             $this->input('end_hour'),
         );
 
-        $runTimeHour =
-            $this->input('run_time_hour') !== null ? (float)$this->input('run_time_hour') : null;
-        $runTimeMinute =
-            $this->input('run_time_minute') !== null ? (float)$this->input('run_time_minute') : null;
-
         $this->merge([
             'start' => $start,
             'end' => $end,
-            'run_time_hour' => $runTimeHour,
-            'run_time_minute' => $runTimeMinute,
+            'run_time_hour' => $this->input('run_time_hour')??null,
+            'run_time_minute' => $this->input('run_time_minute')??null,
         ]);
     }
 
@@ -52,8 +47,12 @@ class ReservationRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:30'],
-            'start' => ['required',  Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))],
-            'end' => ['required',  Rule::date()->after('start')],
+            'start' => ['required'],
+            'end' => [
+                'required',
+                Rule::date()->after('start'),
+                Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))
+            ],
             'run_time_hour' => ['required', 'integer', 'gte:0'],
             'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
@@ -66,7 +65,7 @@ class ReservationRequest extends FormRequest
             'title.required' => 'タイトルは必須です',
             'title.max' => '30字以内で入力してください',
             'start.required' => '予約開始時刻は必須です',
-            'start.after_or_equal' => '現在時刻より過去の予約はできません',
+            'end.after_or_equal' => '現在時刻より過去の予約はできません',
             'end.required' => '予約終了時刻は必須です',
             'end.after' => '開始日時以降の値を入力してください',
             'run_time_hour.required' => '稼働時間は必須です',
@@ -87,9 +86,10 @@ class ReservationRequest extends FormRequest
         }
 
         $hour = sprintf('%02d', $hour);
-        return Carbon::createFromFormat(
+        $date = Carbon::createFromFormat(
             $this->dateFormat,
             "{$day} {$hour}:00"
         )->format($this->dateFormat);
+        return $date;
     }
 }

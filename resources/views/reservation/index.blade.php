@@ -47,18 +47,16 @@
                         <td class="py-1.5">{{ substr($reservation->start, 0, -3) }}</td>
                         <td class="py-1.5">{{ substr($reservation->end, 0, -3) }}</td>
                         <td class="py-1.5 pl-5 flex justify-start">{{ $reservation->title }}</td>
-                        @if ($reservation->start > now())
-                            <td>
-                                <a href="{{ route('reservation.edit', ['reservation' => $reservation->id]) }}"
-                                    class="bg-gray-300 rounded px-3">変更</a>
-                                <form action="{{ route('reservation.destroy', ['reservation' => $reservation->id])}}" method="POST" class="inline js-cancel-confirm">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit"
-                                        class=" bg-gray-300 rounded px-3 cursor-pointer">取消</button>
-                                </form>
-                            </td>
-                        @endif
+                        <td>
+                            <a href="{{ route('reservation.edit', ['reservation' => $reservation->id]) }}"
+                                class="bg-gray-300 rounded px-3">変更</a>
+                            <form action="{{ route('reservation.destroy', ['reservation' => $reservation->id]) }}"
+                                method="POST" class="inline js-cancel-confirm">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit" class=" bg-gray-300 rounded px-3 cursor-pointer">取消</button>
+                            </form>
+                        </td>
                     </tr>
                 @endforeach
 
@@ -78,7 +76,7 @@
                 {{ $reservations->links() }}
             </div>
         @else
-            <p class="text-xl text-gray-600">現在、予約は存在していません</p>
+            <p class="text-xl text-gray-600">現在予約はありません</p>
         @endif
     </div>
 @endsection

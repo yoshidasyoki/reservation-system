@@ -64,11 +64,11 @@ export class CalendarManager {
         const start = new Date(info.startStr).toISOString();
         const end = new Date(info.endStr).toISOString();
 
-        const response = await fetch(`/reservation/fetch/rsv?start=${start}&end=${end}`);
+        const response = await fetch(`/reservation/fetch?start=${start}&end=${end}`);
         const rsvsJson = await response.json();
 
         const result = rsvsJson
-        .sort((a, b) => new Date(a.start) - new Date(b.start))
+        // .sort((a, b) => new Date(a.start) - new Date(b.start))
         .map(rsvJson => {
           let className = '';
 

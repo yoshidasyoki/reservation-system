@@ -6,10 +6,18 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
 use App\Http\Requests\UserRequests\CreateRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
+use App\Exceptions\FormErrorMsgException;
+use Exception;
+use App\Services\UserService;
 use App\Models\User;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 class UserController extends Controller
 {
+    public function __construct(
+        private UserService $userService
+    ) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -32,11 +40,17 @@ class UserController extends Controller
     public function store(CreateRequest $request)
     {
         $form = $request->validated();
-        $form['password'] = Hash::make($request->password);
 
-        $user = new User();
-        $user->fill($form)->save();
-        return redirect()->route('login')->with('success', '登録が完了しました');
+        try {
+            $this->userService->store($form);
+            return redirect()
+                ->route('login')
+                ->with('success', '登録が完了しました');
+        } catch (Exception) {
+            return back()
+                ->with('failure', '処理に失敗しました')
+                ->withInput();
+        }
     }
 
     /**
@@ -44,7 +58,7 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        $user = User::findOrFail($id);
+        $user = $this->userService->show($id);
         return view('user.show', ['user' => $user]);
     }
 
@@ -54,12 +68,7 @@ class UserController extends Controller
     public function edit(Request $request, string $id)
     {
         $resource = $request->query('resource');
-        $whiteLists = ['personal-info', 'email', 'password'];
-        if (!in_array($resource, $whiteLists)) {
-            abort(404);
-        }
-
-        $user = User::findOrFail($id);
+        $user = $this->userService->edit($resource, $id);
         return view("user.edit.$resource", ['user' => $user]);
     }
 
@@ -68,33 +77,19 @@ class UserController extends Controller
      */
     public function update(UpdateRequest $request, string $id)
     {
-        $resource = $request->query('resource');
         $form = $request->validated();
-        $user = User::findOrFail($id);
 
-        switch ($resource) {
-            case 'personal-info':
-                $user->fill($form)->save();
-                return to_route('user.show', $user->id)->with('success', '更新しました');
-            case 'email':
-                if (!Hash::check($form['password'], $user->password)) {
-                    return back()->withErrors([
-                        'password' => 'パスワードが一致しません',
-                    ])->withInput();
-                }
-                $user->fill(['email' => $form['email']])->save();
-                return to_route('user.show', $user->id)->with('success', '更新しました');
-            case 'password':
-                if (!Hash::check($form['pres_pass'], $user->password)) {
-                    return back()->withErrors([
-                        'pres_pass' => 'パスワードが一致しません',
-                    ])->withInput();
-                }
-                $hashedPass = Hash::make($form['password']);
-                $user->fill(['password' => $hashedPass])->save();
-                return to_route('user.show', $user->id)->with('success', '更新しました');
-            default:
-            abort(404);
+        try {
+            $this->userService->update($request->query('resource'), $form, $id);
+            return to_route('user.show', $id)->with('success', '更新しました');
+        } catch (FormErrorMsgException $e) {
+            return back()
+                ->withErrors([$e->getName() => $e->getMessage()])
+                ->withInput();
+        } catch (Exception) {
+            return back()
+                ->with('failure', '処理に失敗しました')
+                ->withInput();
         }
     }
 

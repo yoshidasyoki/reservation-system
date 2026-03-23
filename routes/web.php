@@ -17,7 +17,7 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::resource('user', UserController::class);
 
 // 予約操作
-Route::get('/reservation/fetch/rsv', [ReservationController::class, 'fetchRsv']);
+Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservations']);
 Route::resource('reservation', ReservationController::class);
 
 // ログイン

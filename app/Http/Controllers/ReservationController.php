@@ -5,28 +5,30 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use App\Http\Requests\ReservationRequest;
+use App\Http\Requests\ReservationRequests\ReservationRequest;
+use App\Http\Requests\ReservationRequests\FetchRequest;
+use App\Http\Requests\UserRequests\UpdateRequest;
+use App\Services\Reservation\CreateService;
+use App\Services\Reservation\UpdateService;
+use App\Services\Reservation\DeleteService;
 use App\Models\Reservation;
+use App\Services\Reservation\FindService;
 use Carbon\Carbon;
 use Exception;
 
 class ReservationController extends Controller
 {
-    public function fetchRsv(Request $request)
-    {
-        $start = Carbon::parse($request->query('start'))
-            ->setTimezone('Asia/Tokyo')
-            ->format('Y-m-d H:i');
-        $end = Carbon::parse($request->query('end'))
-            ->setTimezone('Asia/Tokyo')
-            ->format('Y-m-d H:i');
+    public function __construct(
+        private FindService $findService,
+        private CreateService $createService,
+        private UpdateService $updateService,
+        private DeleteService $deleteService,
+    ) {}
 
-        return Reservation::select('title', 'users.name as user', 'status', 'start', 'end')
-            ->join('users', 'users.id', '=', 'reservations.user_id')
-            ->where('start', '>=', $start)
-            ->where('end', '<=', $end)
-            ->whereIn('status', ['pending', 'approved'])
-            ->get();
+    public function fetchReservations(FetchRequest $request)
+    {
+        $queryParams = $request->validated();
+        return $this->findService->fetchReservations($queryParams['start'], $queryParams['end']);
     }
 
     /**
@@ -34,11 +36,10 @@ class ReservationController extends Controller
      */
     public function index()
     {
-        $reservations = Reservation::where('user_id', Auth::id())
-            ->where('end', '>=', now()->format('Y-m-d H:i'))
-            ->orderBy('start', 'desc')
-            ->paginate(10);
-        return view('reservation.index', ['reservations' => $reservations]);
+        $userId = Auth::id();
+        return view('reservation.index', [
+            'reservations' => $this->findService->findReservationsbyUser($userId)
+        ]);
     }
 
     /**
@@ -55,25 +56,9 @@ class ReservationController extends Controller
     public function store(ReservationRequest $request)
     {
         $form = $request->validated();
-        $form['user_id'] = Auth::id();
-        $form['status'] = 'approved';
-        $form['run_time'] = $request->input('run_time_hour') * 60 + $request->input('run_time_minute');
 
         try {
-            DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-            DB::transaction(function () use ($form) {
-                $isOverlappedRsv = Reservation::where('start', '<', $form['end'])
-                    ->where('end', '>', $form['start'])
-                    ->whereNotIn('status', ['rejected'])
-                    ->exists();
-
-                if ($isOverlappedRsv) {
-                    throw new Exception();
-                }
-
-                Reservation::create($form);
-            });
-
+            $this->createService->store($form);
             return to_route('home')->with('success', '処理が完了しました');
         } catch (Exception) {
             return back()->with('failure', '処理に失敗しました')->withInput();
@@ -93,26 +78,8 @@ class ReservationController extends Controller
      */
     public function edit(string $id)
     {
-        $reservation = Reservation::findOrFail($id);
-        $start = [
-            'day' => Carbon::parse($reservation->start)->format('Y-m-d'),
-            'hour' => Carbon::parse($reservation->start)->hour,
-        ];
-        $end = [
-            'day' => Carbon::parse($reservation->end)->format('Y-m-d'),
-            'hour' => Carbon::parse($reservation->end)->hour,
-        ];
-        $runTime = [
-            'hour' => intdiv($reservation->run_time, 60),
-            'minute' => $reservation->run_time % 60,
-        ];
-
-        return view('reservation.edit', [
-            'reservation' => $reservation,
-            'start' => $start,
-            'end' => $end,
-            'runTime' => $runTime,
-        ]);
+        $reservationData = $this->updateService->edit($id);
+        return view('reservation.edit', $reservationData);
     }
 
     /**
@@ -121,25 +88,8 @@ class ReservationController extends Controller
     public function update(ReservationRequest $request, string $id)
     {
         $form = $request->validated();
-        $form['run_time'] = $request->input('run_time_hour') * 60 + $request->input('run_time_minute');
-
         try {
-            DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-            DB::transaction(function () use ($form, $id) {
-                $isOverlappedRsv = Reservation::where('start', '<', $form['end'])
-                    ->where('end', '>', $form['start'])
-                    ->whereNot('id', $id)
-                    ->whereNotIn('status', ['rejected'])
-                    ->exists();
-
-                if ($isOverlappedRsv) {
-                    throw new Exception();
-                }
-
-                $reservation = Reservation::findOrFail($id);
-                $reservation->fill($form)->update();
-            });
-
+            $this->updateService->update($form, $id);
             return to_route('reservation.index')->with('success', '変更が完了しました');
         } catch (Exception) {
             return back()->with('failure', '処理に失敗しました')->withInput();
@@ -151,7 +101,7 @@ class ReservationController extends Controller
      */
     public function destroy(string $id)
     {
-        Reservation::findOrFail($id)->delete();
+        $this->deleteService->delete($id);
         return to_route('reservation.index')->with('success', '取消が完了しました');
     }
 }

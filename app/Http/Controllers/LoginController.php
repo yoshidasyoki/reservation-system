@@ -4,11 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\LoginRequest;
 use App\Models\User;
+use App\Services\LoginService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class LoginController extends Controller
 {
+    public function __construct(private LoginService $loginService) {}
+
     public function index()
     {
         return view('login.index');
@@ -18,10 +21,7 @@ class LoginController extends Controller
     {
         $form = $request->validated();
 
-        if (Auth::attempt([
-            'email' => $form['email'],
-            'password' => $form['password'],
-        ])) {
+        if ($this->loginService->attemptAuth($form)) {
             $request->session()->regenerate();
             return to_route('home')->with('success', 'ログインに成功しました');
         }
