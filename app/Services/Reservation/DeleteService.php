@@ -6,8 +6,8 @@ use App\Models\Reservation;
 
 class DeleteService
 {
-    public function delete(string $reservationId): void
+    public function delete(Reservation $reservation): void
     {
-        Reservation::findOrFail($reservationId)->delete();
+        $reservation->delete();
     }
 }

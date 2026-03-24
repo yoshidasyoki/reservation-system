@@ -23,7 +23,8 @@ class LoginController extends Controller
 
         if ($this->loginService->attemptAuth($form)) {
             $request->session()->regenerate();
-            return to_route('home')->with('success', 'ログインに成功しました');
+            return redirect()->intended(route('home'))
+                ->with('success', 'ログインに成功しました');
         }
 
         return back()->withErrors([

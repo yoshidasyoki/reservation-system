@@ -14,13 +14,18 @@ use App\Http\Controllers\ReservationController;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
 // ユーザ関連の操作
-Route::resource('user', UserController::class);
+Route::resource('user', UserController::class)->only(['create', 'store'])
+    ->middleware('guest');
+Route::resource('user', UserController::class)->only(['show', 'edit', 'update'])
+    ->middleware('auth');
 
 // 予約操作
 Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservations']);
-Route::resource('reservation', ReservationController::class);
+Route::resource('reservation', ReservationController::class)->middleware('auth');
 
 // ログイン
-Route::get('/login', [LoginController::class, 'index'])->name('login');
-Route::post('/login', [LoginController::class, 'auth'])->name('login.auth');
+Route::get('/login', [LoginController::class, 'index'])->name('login')
+    ->middleware('guest');
+Route::post('/login', [LoginController::class, 'auth'])->name('login.auth')
+    ->middleware('guest');
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');

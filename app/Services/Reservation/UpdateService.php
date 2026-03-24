@@ -10,10 +10,8 @@ use Exception;
 
 class UpdateService
 {
-    public function edit(string $reservationId): array
+    public function edit(Reservation $reservation): array
     {
-        $reservation = Reservation::findOrFail($reservationId);
-
         return [
             'reservation' => $reservation,
             'start' => [

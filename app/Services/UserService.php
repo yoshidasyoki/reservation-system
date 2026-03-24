@@ -18,25 +18,8 @@ class UserService
         $user->fill($form)->save();
     }
 
-    public function show(string $userId): User
+    public function update(string $resource, array $form, User $user): void
     {
-        return User::findOrFail($userId);
-    }
-
-    public function edit(string $resource, string $userId): User
-    {
-        $whiteLists = ['personal-info', 'email', 'password'];
-        if (!in_array($resource, $whiteLists)) {
-            throw new NotFoundHttpException();
-        }
-
-        return User::findOrFail($userId);
-    }
-
-    public function update(string $resource, array $form, string $userId): void
-    {
-        $user = User::findOrFail($userId);
-
         switch ($resource) {
             case 'personal-info':
                 $user->fill($form)->save();

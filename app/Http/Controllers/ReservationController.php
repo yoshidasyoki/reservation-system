@@ -78,7 +78,10 @@ class ReservationController extends Controller
      */
     public function edit(string $id)
     {
-        $reservationData = $this->updateService->edit($id);
+        $reservation = Reservation::findOrFail($id);
+        $this->authorize('update', $reservation);
+
+        $reservationData = $this->updateService->edit($reservation);
         return view('reservation.edit', $reservationData);
     }
 
@@ -87,6 +90,8 @@ class ReservationController extends Controller
      */
     public function update(ReservationRequest $request, string $id)
     {
+        $this->authorize('update', Reservation::findOrfail($id));
+
         $form = $request->validated();
         try {
             $this->updateService->update($form, $id);
@@ -101,7 +106,10 @@ class ReservationController extends Controller
      */
     public function destroy(string $id)
     {
-        $this->deleteService->delete($id);
+        $reservation = Reservation::findOrfail($id);
+        $this->authorize('delete', $reservation);
+
+        $this->deleteService->delete($reservation);
         return to_route('reservation.index')->with('success', '取消が完了しました');
     }
 }

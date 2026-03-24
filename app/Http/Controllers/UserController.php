@@ -43,8 +43,7 @@ class UserController extends Controller
 
         try {
             $this->userService->store($form);
-            return redirect()
-                ->route('login')
+            return to_route('login')
                 ->with('success', '登録が完了しました');
         } catch (Exception) {
             return back()
@@ -58,7 +57,9 @@ class UserController extends Controller
      */
     public function show(string $id)
     {
-        $user = $this->userService->show($id);
+        $user = User::findOrfail($id);
+        $this->authorize('view', User::findOrfail($id));
+
         return view('user.show', ['user' => $user]);
     }
 
@@ -67,8 +68,16 @@ class UserController extends Controller
      */
     public function edit(Request $request, string $id)
     {
+        $user = User::findOrFail($id);
+        $this->authorize('update', $user);
+
         $resource = $request->query('resource');
-        $user = $this->userService->edit($resource, $id);
+
+        $whiteLists = ['personal-info', 'email', 'password'];
+        if (!in_array($resource, $whiteLists)) {
+            throw new NotFoundHttpException();
+        }
+
         return view("user.edit.$resource", ['user' => $user]);
     }
 
@@ -77,10 +86,13 @@ class UserController extends Controller
      */
     public function update(UpdateRequest $request, string $id)
     {
+        $user = User::findOrfail($id);
+        $this->authorize('update', $user);
+
         $form = $request->validated();
 
         try {
-            $this->userService->update($request->query('resource'), $form, $id);
+            $this->userService->update($request->query('resource'), $form, $user);
             return to_route('user.show', $id)->with('success', '更新しました');
         } catch (FormErrorMsgException $e) {
             return back()
