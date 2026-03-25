@@ -1,10 +1,13 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\LoginController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ReservationController;
+
+use App\Http\Controllers\Admin\AdminHomeController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -13,6 +16,14 @@ use App\Http\Controllers\ReservationController;
 // トップページ
 Route::get('/', [HomeController::class, 'index'])->name('home');
 
+// ログイン
+Route::get('/login', [LoginController::class, 'index'])->name('login')
+    ->middleware('guest');
+Route::post('/login', [LoginController::class, 'auth'])->name('login.auth')
+    ->middleware('guest');
+Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+
+// ---- 一般ユーザ操作 ----
 // ユーザ関連の操作
 Route::resource('user', UserController::class)->only(['create', 'store'])
     ->middleware('guest');
@@ -23,9 +34,5 @@ Route::resource('user', UserController::class)->only(['show', 'edit', 'update'])
 Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservations']);
 Route::resource('reservation', ReservationController::class)->middleware('auth');
 
-// ログイン
-Route::get('/login', [LoginController::class, 'index'])->name('login')
-    ->middleware('guest');
-Route::post('/login', [LoginController::class, 'auth'])->name('login.auth')
-    ->middleware('guest');
-Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
+// ---- 管理者ユーザ操作 ----
+Route::get('/admin', [AdminHomeController::class, 'index'])->name('admin.home');

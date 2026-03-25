@@ -1,4 +1,8 @@
 @extends('default.layouts.page')
+@section('sidebar')
+    @include('default.parts.sidebar')
+@endsection
+
 @section('title', 'アカウント情報の編集')
 @section('content-title', 'パスワード変更')
 

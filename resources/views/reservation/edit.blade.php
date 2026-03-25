@@ -1,4 +1,8 @@
 @extends('default.layouts.page')
+@section('sidebar')
+    @include('default.parts.sidebar')
+@endsection
+
 @section('title', '変更フォーム')
 @section('content-title', '変更フォーム')
 

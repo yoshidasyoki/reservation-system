@@ -1,4 +1,8 @@
 @extends('default.layouts.page')
+@section('sidebar')
+    @include('default.parts.sidebar')
+@endsection
+
 @section('title', '予約履歴')
 @section('content-title', '予約履歴')
 

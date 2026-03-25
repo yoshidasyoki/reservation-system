@@ -1,4 +1,7 @@
 @extends('default.layouts.page')
+@section('sidebar')
+    @include('default.parts.sidebar')
+@endsection
 
 @section('content-title', 'トップページ')
 

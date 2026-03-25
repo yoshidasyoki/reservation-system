@@ -23,10 +23,10 @@
     <div class="flex">
         {{-- サイドバー --}}
         <div class="h-full sticky top-0">
-            @include('default.parts.sidebar')
+            @yield('sidebar')
         </div>
 
-        <div class="flex flex-col flex-1 bg-gray-100 h-screen">
+        <div class="flex flex-col flex-1 bg-gray-100 min-h-screen">
             <header class="p-5 border-b border-gray-400">
                 <h2 class="px-6 text-2xl text-gray-600">@yield('content-title')</h2>
             </header>

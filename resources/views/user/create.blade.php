@@ -1,4 +1,7 @@
 @extends('default.layouts.card')
+@section('sidebar')
+    @include('default.parts.sidebar')
+@endsection
 
 @section('title', '新規ユーザ登録')
 @section('card-title', '新規ユーザ登録')

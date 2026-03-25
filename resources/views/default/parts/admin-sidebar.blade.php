@@ -1,0 +1,66 @@
+<aside class="w-64 bg-gray-800 text-gray-200 flex flex-col h-screen">
+
+    <div class="px-8 py-6 text-lg font-bold border-b border-gray-700">
+        管理者ページ
+    </div>
+
+    <nav class="flex-1 p-8 space-y-1">
+        <p class="text-xs text-gray-400 mb-2">メニュー</p>
+
+        <a href="{{ route('admin.home') }}" @class([
+            'block',
+            'px-3',
+            'py-2',
+            'rounded',
+            'hover:bg-gray-700',
+            'underline underline-offset-4' => request()->routeIs('admin.home'),
+        ])>
+            トップ
+        </a>
+        <a href="" @class([
+            'block',
+            'px-3',
+            'py-2',
+            'rounded',
+            'hover:bg-gray-700',
+            'underline underline-offset-4' => request()->routeIs('user.show'),
+        ])>
+            予約管理
+        </a>
+        <a href="" @class([
+            'block',
+            'px-3',
+            'py-2',
+            'rounded',
+            'hover:bg-gray-700',
+            'underline underline-offset-4' => request()->routeIs('reservation.create'),
+        ])>
+            メンテナンス管理
+        </a>
+        <a href="" @class([
+            'block',
+            'px-3',
+            'py-2',
+            'rounded',
+            'hover:bg-gray-700',
+            'underline underline-offset-4' => request()->routeIs(
+                'reservation.index',
+                'reservation.edit'),
+        ])>
+            ユーザ管理
+        </a>
+    </nav>
+
+    @if (Auth::check())
+        <div class="p-8 border-t border-gray-700 space-y-1">
+
+            <a href="{{ route('home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                一般利用はこちら
+            </a>
+            <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                ログアウト
+            </a>
+
+        </div>
+    @endif
+</aside>

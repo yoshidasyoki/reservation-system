@@ -48,7 +48,7 @@
     @if (Auth::check())
         <div class="p-8 border-t border-gray-700 space-y-1">
 
-            <a href="" class="block px-3 py-2 rounded hover:bg-gray-700">
+            <a href="{{ route('admin.home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
                 管理者はこちら
             </a>
             <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
