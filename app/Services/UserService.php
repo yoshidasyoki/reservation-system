@@ -20,28 +20,37 @@ class UserService
 
     public function update(string $resource, array $form, User $user): void
     {
-        switch ($resource) {
-            case 'personal-info':
-                $user->fill($form)->save();
-                break;
-
-            case 'email':
-                if (!Hash::check($form['password'], $user->password)) {
-                    throw new FormErrorMsgException('password', 'パスワードが一致しません');
-                }
-                $user->fill(['email' => $form['email']])->save();
-                break;
-
-            case 'password':
-                if (!Hash::check($form['pres_pass'], $user->password)) {
-                    throw new FormErrorMsgException('pres_pass', 'パスワードが一致しません');
-                }
-                $hashedPass = Hash::make($form['password']);
-                $user->fill(['password' => $hashedPass])->save();
-                break;
-
-            default:
-                throw new Exception;
+        $whiteLists = ['personal-info', 'email', 'password'];
+        if (!in_array($resource, $whiteLists)) {
+            throw new Exception();
         }
+
+        match ($resource) {
+            'personal-info' => $this->updateUserInfo($user, $form),
+            'email' => $this->updateEmail($user, $form),
+            'password' => $this->updatePassword($user, $form),
+        };
+    }
+
+    private function updateUserInfo(User $user, array $form): void
+    {
+        $user->fill($form)->save();
+    }
+
+    private function updateEmail(User $user, array $form): void
+    {
+        if (!Hash::check($form['password'], $user->password)) {
+            throw new FormErrorMsgException('password', 'パスワードが一致しません');
+        }
+        $user->fill(['email' => $form['email']])->save();
+    }
+
+    private function updatePassword(User $user, array $form): void
+    {
+        if (!Hash::check($form['pres_pass'], $user->password)) {
+            throw new FormErrorMsgException('pres_pass', 'パスワードが一致しません');
+        }
+        $hashedPass = Hash::make($form['password']);
+        $user->fill(['password' => $hashedPass])->save();
     }
 }

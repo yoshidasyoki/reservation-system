@@ -81,7 +81,7 @@ class ReservationController extends Controller
         $reservation = Reservation::findOrFail($id);
         $this->authorize('update', $reservation);
 
-        $reservationData = $this->updateService->edit($reservation);
+        $reservationData = $this->updateService->convertToViewForm($reservation);
         return view('reservation.edit', $reservationData);
     }
 

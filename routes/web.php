@@ -8,6 +8,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ReservationController;
 
 use App\Http\Controllers\Admin\AdminHomeController;
+use App\Http\Controllers\Admin\AdminReservationController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -36,3 +37,4 @@ Route::resource('reservation', ReservationController::class)->middleware('auth')
 
 // ---- 管理者ユーザ操作 ----
 Route::get('/admin', [AdminHomeController::class, 'index'])->name('admin.home');
+Route::resource('admin/reservation', AdminReservationController::class)->names('admin.reservation');

@@ -20,34 +20,9 @@
 
                 @foreach ($reservations as $reservation)
                     <tr>
-                        @switch($reservation->status)
-                            @case('pending')
-                                <td class="my-1 flex justify-center">
-                                    <p class="w-3/4 py-0.5 flex items-center justify-center gap-1 rounded bg-amber-400 text-white">
-                                        <i class="fa-solid fa-clock-rotate-left"></i>
-                                        <span>対応待</span>
-                                    </p>
-                                </td>
-                            @break
-
-                            @case('approved')
-                                <td class="my-1 flex justify-center">
-                                    <p class="w-3/4 py-0.5 flex items-center justify-center gap-1 rounded bg-sky-400 text-white">
-                                        <i class="fa-regular fa-circle-check"></i>
-                                        <span>承認済</span>
-                                    </p>
-                                </td>
-                            @break
-
-                            @case('rejected')
-                                <td class="my-1 flex justify-center">
-                                    <p class="w-3/4 py-0.5 flex items-center justify-center gap-1 rounded bg-red-400 text-white">
-                                        <i class="fa-solid fa-circle-exclamation"></i>
-                                        <span>非承認</span>
-                                    </p>
-                                </td>
-                            @break
-                        @endswitch
+                        <td>
+                            <x-status-card status="{{ $reservation->status }}"></x-status-card>
+                        </td>
                         <td class="py-1.5">{{ substr($reservation->start, 0, -3) }}</td>
                         <td class="py-1.5">{{ substr($reservation->end, 0, -3) }}</td>
                         <td class="py-1.5 pl-5 flex justify-start">{{ $reservation->title }}</td>

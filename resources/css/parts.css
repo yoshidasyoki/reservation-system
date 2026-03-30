@@ -45,3 +45,7 @@ margin: 0!important;
 .val-error {
   @apply text-red-500 text-sm
 }
+
+.status-card {
+  @apply items-center rounded-full gap-1 px-3 py-1 text-sm
+}

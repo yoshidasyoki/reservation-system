@@ -17,13 +17,14 @@
         ])>
             トップ
         </a>
-        <a href="" @class([
+        <a href="{{ route('admin.reservation.index') }}" @class([
             'block',
             'px-3',
             'py-2',
             'rounded',
             'hover:bg-gray-700',
-            'underline underline-offset-4' => request()->routeIs('user.show'),
+            'underline underline-offset-4' => request()->routeIs(
+                'admin.reservation.index'),
         ])>
             予約管理
         </a>
@@ -51,16 +52,14 @@
         </a>
     </nav>
 
-    @if (Auth::check())
-        <div class="p-8 border-t border-gray-700 space-y-1">
+    <div class="p-8 border-t border-gray-700 space-y-1">
 
-            <a href="{{ route('home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
-                一般利用はこちら
-            </a>
-            <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
-                ログアウト
-            </a>
+        <a href="{{ route('home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+            一般利用はこちら
+        </a>
+        <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+            ログアウト
+        </a>
 
-        </div>
-    @endif
+    </div>
 </aside>

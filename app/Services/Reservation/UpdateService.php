@@ -10,7 +10,7 @@ use Exception;
 
 class UpdateService
 {
-    public function edit(Reservation $reservation): array
+    public function convertToViewForm(Reservation $reservation): array
     {
         return [
             'reservation' => $reservation,

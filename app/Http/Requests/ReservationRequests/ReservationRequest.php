@@ -33,8 +33,8 @@ class ReservationRequest extends FormRequest
         $this->merge([
             'start' => $start,
             'end' => $end,
-            'run_time_hour' => $this->input('run_time_hour')??null,
-            'run_time_minute' => $this->input('run_time_minute')??null,
+            'run_time_hour' => $this->input('run_time_hour') ?? null,
+            'run_time_minute' => $this->input('run_time_minute') ?? null,
         ]);
     }
 
@@ -45,7 +45,7 @@ class ReservationRequest extends FormRequest
      */
     public function rules(): array
     {
-        return [
+        $rules = [
             'title' => ['required', 'string', 'max:30'],
             'start' => ['required'],
             'end' => [
@@ -57,6 +57,18 @@ class ReservationRequest extends FormRequest
             'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
         ];
+
+        // 以下はアクションに応じて追加のバリデーションルールを定義
+        if ($this->routeIs('admin.reservation.update')) {
+            $rules = [
+                'status' => [
+                    'required',
+                    Rule::in(['approved', 'rejected']),
+                ],
+            ];
+        }
+
+        return $rules;
     }
 
     public function messages()
@@ -76,6 +88,9 @@ class ReservationRequest extends FormRequest
             'run_time_minute.gte' => '入力値を確認ください',
             'run_time_minute.lte' => '入力値を確認ください',
             'comment' => '備考欄は250字以内で入力してください',
+
+            'status.required' => '承認状態は必須です',
+            'status.in' => '承認ステータスの値が不正です',
         ];
     }
 

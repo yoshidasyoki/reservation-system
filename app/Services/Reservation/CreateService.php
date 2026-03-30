@@ -3,6 +3,7 @@
 namespace App\Services\Reservation;
 
 use App\Models\Reservation;
+use App\Models\Setting;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
@@ -13,11 +14,14 @@ class CreateService
     public function store(array $form): void
     {
         $form = $this->prevProcess($form);
+        $startDate = Carbon::parse($form['start']);
+        $endDate = Carbon::parse($form['end']);
 
-        // ToDo: 管理者操作実装時に変更する
-        $form['status'] = 'approved';
+        $form['status'] = $this->isAutoApproval($startDate, $endDate)
+            ? 'approved'
+            : 'pending';
 
-        if (now() > Carbon::parse($form['end'])) {
+        if (now() > $endDate) {
             throw new Exception();
         }
 
@@ -29,6 +33,22 @@ class CreateService
 
             Reservation::create($form);
         });
+    }
+
+    private function isAutoApproval(Carbon $start, Carbon $end): bool
+    {
+        $isAutoApproval = Setting::first()->is_auto_approval;
+        if ($isAutoApproval) {
+            return true;
+        }
+
+        $thresholdDay = Setting::first()->threshold_date;
+        $useDay = $start->diffInDays($end);
+        if ($useDay < $thresholdDay) {
+            return true;
+        }
+
+        return false;
     }
 
     private function prevProcess(array $form): array

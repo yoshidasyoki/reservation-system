@@ -18,4 +18,9 @@ class Reservation extends Model
         'run_time',
         'comment',
     ];
+
+    public function user()
+    {
+        return $this->belongsTo(User::class);
+    }
 }
