@@ -20,11 +20,6 @@ class UserService
 
     public function update(string $resource, array $form, User $user): void
     {
-        $whiteLists = ['personal-info', 'email', 'password'];
-        if (!in_array($resource, $whiteLists)) {
-            throw new Exception();
-        }
-
         match ($resource) {
             'personal-info' => $this->updateUserInfo($user, $form),
             'email' => $this->updateEmail($user, $form),

@@ -28,16 +28,42 @@
         ])>
             予約管理
         </a>
-        <a href="" @class([
+
+        <div @class([
             'block',
             'px-3',
             'py-2',
             'rounded',
-            'hover:bg-gray-700',
-            'underline underline-offset-4' => request()->routeIs('reservation.create'),
         ])>
             メンテナンス管理
-        </a>
+
+            <a href="{{ route('admin.maintenance.index') }}" @class([
+                'block',
+                'mt-2',
+                'ml-4',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('admin.maintenance.index'),
+            ])>
+                チェックリスト
+            </a>
+
+            <a href="" @class([
+                'block',
+                'ml-4',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('reservation.create'),
+            ])>
+                メンテナンス履歴
+            </a>
+
+        </div>
+
         <a href="" @class([
             'block',
             'px-3',

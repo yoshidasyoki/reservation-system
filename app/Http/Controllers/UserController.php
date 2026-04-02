@@ -8,6 +8,7 @@ use App\Http\Requests\UserRequests\CreateRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Exceptions\FormErrorMsgException;
 use Exception;
+use UnhandledMatchError;
 use App\Services\UserService;
 use App\Models\User;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
@@ -94,6 +95,10 @@ class UserController extends Controller
         try {
             $this->userService->update($request->query('resource'), $form, $user);
             return to_route('user.show', $id)->with('success', '更新しました');
+        } catch (UnhandledMatchError) {
+            return back()
+                ->with('failure', '不正なリクエストです')
+                ->withInput();
         } catch (FormErrorMsgException $e) {
             return back()
                 ->withErrors([$e->getName() => $e->getMessage()])

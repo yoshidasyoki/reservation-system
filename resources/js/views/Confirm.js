@@ -12,6 +12,10 @@ export class Confirm {
       {
         elsName: '.js-reject-confirm',
         message: '予約を拒否します。よろしいでしょうか？',
+      },
+      {
+        elsName: '.js-recode-confirm',
+        message: '記録を保存します。よろしいでしょうか？',
       }
     ];
   }
