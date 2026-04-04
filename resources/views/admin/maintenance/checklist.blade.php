@@ -42,7 +42,7 @@
                     {{ $sumRunHours }} / 1000 時間
                 </div>
 
-                <form action="{{ route('admin.maintenance.store', ['resource' => 'nozzle-change']) }}" class="js-recode-confirm" method="POST">
+                <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'nozzle-change']) }}" class="js-recode-confirm" method="POST">
                     @csrf
                     <button type="submit" class="exe-btn px-8">交換実施</button>
                 </form>
@@ -82,11 +82,16 @@
                 </div>
 
                 <div class="text-right">
-                    <form action="{{ route('admin.maintenance.store', ['resource' => 'month-maintenance']) }}" class="js-recode-confirm" method="POST">
+                    <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'month-maintenance']) }}" class="js-recode-confirm" method="POST">
                         @csrf
                         <button type="submit" class="exe-btn px-8">点検実施</button>
                     </form>
                 </div>
+            </div>
+
+            <div class="flex justify-between items-center border-2 border-gray-300 rounded p-8">
+                <p>その他の点検・交換記録の登録はこちら</p>
+                <a href="{{ route('admin.maintenance.create') }}" class="exe-btn px-8">点検・交換記録</a>
             </div>
 
         </div>

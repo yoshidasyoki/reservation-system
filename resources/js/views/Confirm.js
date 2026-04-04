@@ -7,7 +7,7 @@ export class Confirm {
       },
       {
         elsName: '.js-cancel-confirm',
-        message: '予約を取消します。よろしいでしょうか？',
+        message: '取消を行います。よろしいでしょうか？',
       },
       {
         elsName: '.js-reject-confirm',

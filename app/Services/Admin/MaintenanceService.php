@@ -1,16 +1,16 @@
 <?php
 
-namespace App\Services\Admin\Maintenance;
+namespace App\Services\Admin;
 
-use App\Models\Maintenance_recode;
+use App\Models\MaintenanceRecode;
 use App\Models\Reservation;
 use Carbon\Carbon;
 
-class ChecklistService
+class MaintenanceService
 {
     public function calcRunHours(): int
     {
-        $lastMaintenance = Maintenance_recode::where('maintenance_category_id', 1)
+        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', 1)
             ->orderBy('updated_at', 'desc')
             ->first();
 
@@ -30,7 +30,7 @@ class ChecklistService
 
     public function calcMaintenanceSpan(): array
     {
-        $lastMaintenance = Maintenance_recode::where('maintenance_category_id', 2)
+        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', 2)
             ->orderBy('updated_at', 'desc')
             ->first();
 
@@ -53,7 +53,7 @@ class ChecklistService
 
     public function storeNozzleChange(string $userId): void
     {
-        $maintenanceRecode = new Maintenance_recode();
+        $maintenanceRecode = new MaintenanceRecode();
         $setData = [
             'user_id' => $userId,
             'maintenance_category_id' => 1,
@@ -66,12 +66,26 @@ class ChecklistService
 
     public function storeMonthMaintenance(string $userId): void
     {
-        $maintenanceRecode = new Maintenance_recode();
+        $maintenanceRecode = new MaintenanceRecode();
         $setData = [
             'user_id' => $userId,
             'maintenance_category_id' => 2,
             'title' => '1ヶ月定期点検',
             'maintenance_date' => Carbon::now(),
+        ];
+
+        $maintenanceRecode->fill($setData)->save();
+    }
+
+    public function storeCustomMaintenance(string $userId, array $form): void
+    {
+        $maintenanceRecode = new MaintenanceRecode();
+        $setData = [
+            'user_id' => $userId,
+            'maintenance_category_id' => $form['maintenance_category_id'],
+            'title' => $form['title'],
+            'maintenance_date' => $form['maintenance_date'],
+            'comment' => $form['comment'],
         ];
 
         $maintenanceRecode->fill($setData)->save();

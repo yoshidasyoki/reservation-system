@@ -37,7 +37,7 @@
         ])>
             メンテナンス管理
 
-            <a href="{{ route('admin.maintenance.index') }}" @class([
+            <a href="{{ route('admin.maintenance.checklist') }}" @class([
                 'block',
                 'mt-2',
                 'ml-4',
@@ -45,19 +45,19 @@
                 'py-2',
                 'rounded',
                 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('admin.maintenance.index'),
+                'underline underline-offset-4' => request()->routeIs('admin.maintenance.checklist'),
             ])>
                 チェックリスト
             </a>
 
-            <a href="" @class([
+            <a href="{{ route('admin.maintenance.index') }}" @class([
                 'block',
                 'ml-4',
                 'px-3',
                 'py-2',
                 'rounded',
                 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('reservation.create'),
+                'underline underline-offset-4' => request()->routeIs('admin.maintenance.index'),
             ])>
                 メンテナンス履歴
             </a>
