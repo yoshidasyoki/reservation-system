@@ -10,6 +10,7 @@ use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminReservationController;
 use App\Http\Controllers\Admin\MaintenanceController;
+use App\Http\Controllers\Admin\AdminUser;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -42,3 +43,4 @@ Route::resource('admin/reservation', AdminReservationController::class)->names('
 Route::get('/admin/maintenance/checklist', [MaintenanceController::class, 'checklist'])->name('admin.maintenance.checklist');
 Route::post('/admin/maintenance/checklist', [MaintenanceController::class, 'storeFromChecklist'])->name('admin.maintenance.checklist.store');
 Route::resource('admin/maintenance', MaintenanceController::class)->names('admin.maintenance');
+Route::resource('admin/user', AdminUser::class)->names('admin.user');

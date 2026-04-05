@@ -64,15 +64,14 @@
 
         </div>
 
-        <a href="" @class([
+        <a href="{{ route('admin.user.index') }}" @class([
             'block',
             'px-3',
             'py-2',
             'rounded',
             'hover:bg-gray-700',
             'underline underline-offset-4' => request()->routeIs(
-                'reservation.index',
-                'reservation.edit'),
+                'admin.user.index'),
         ])>
             ユーザ管理
         </a>
