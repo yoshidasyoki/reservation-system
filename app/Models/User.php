@@ -23,6 +23,7 @@ class User extends Authenticatable
         'group',
         'email',
         'password',
+        'temp_pass',
         'role',
     ];
 

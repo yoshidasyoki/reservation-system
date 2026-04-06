@@ -10,8 +10,8 @@ class AdminReservationService
 {
     public function findReservations(): LengthAwarePaginator
     {
+        // 削除アカウントの予約ステータスも変更できるように実装
         return Reservation::with('user')
-            // ->where('end', '>', now())
             ->orderBy('created_at', 'desc')
             ->paginate(10);
     }

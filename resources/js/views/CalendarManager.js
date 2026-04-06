@@ -68,7 +68,6 @@ export class CalendarManager {
         const rsvsJson = await response.json();
 
         const result = rsvsJson
-        // .sort((a, b) => new Date(a.start) - new Date(b.start))
         .map(rsvJson => {
           let className = '';
 

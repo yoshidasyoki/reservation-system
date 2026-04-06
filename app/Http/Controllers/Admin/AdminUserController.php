@@ -9,8 +9,10 @@ use App\Http\Requests\UserRequests\UpdateRequest;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Hash;
 
-class AdminUser extends Controller
+class AdminUserController extends Controller
 {
     /**
      * Display a listing of the resource.
@@ -92,5 +94,19 @@ class AdminUser extends Controller
     public function destroy(string $id)
     {
         //
+    }
+
+    public function regenerate(string $id)
+    {
+        $user = User::findOrFail($id);
+
+        $tempPass = Str::random(10);
+        $hashedTempPass = Hash::make($tempPass);
+        $user->update(['temp_pass' => $hashedTempPass]);
+
+        return view('admin.user.reissue', [
+            'user' => $user,
+            'tempPass' => $tempPass,
+        ])->with('success', '発行が完了しました');
     }
 }

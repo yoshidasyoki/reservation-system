@@ -10,30 +10,35 @@
 
             <div class="flex flex-col gap-1.5">
                 <p class="block text-gray-600">名前</p>
-                <span
-                    class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->name }}</span>
+                <span class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->name }}</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
                 <p class="block text-gray-600">所属</p>
-                <span
-                    class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->group }}</span>
+                <span class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->group }}</span>
             </div>
 
             <div class="flex flex-col gap-1.5">
                 <p class="block text-gray-600">メールアドレス</p>
-                <span
-                    class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->email }}</span>
+                <span class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->email }}</span>
             </div>
 
             <div class="my-8 space-y-5 border border-gray-400 rounded p-6">
                 <div>
                     <div class="mb-2">
-                        <span class="text-gray-600">仮パスワード：</span>
-                        <a href="" class="text-sky-600 underline px-4">
-                            <span>発行操作</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </a>
+                        <div class="flex">
+                            <span class="text-gray-600">仮パスワード：</span>
+
+                            <form action="{{ route('admin.user.regenerate', $user->id) }}" method="POST">
+                                @csrf
+                                @method('PATCH')
+                                <button type="submit" class="text-sky-600 cursor-pointer hover:underline">
+                                    <span>発行操作</span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                                </button>
+                            </form>
+
+                        </div>
                     </div>
                     <p class="text-sm text-gray-600">※ 利用者よりパスワードの再設定依頼があった場合に使用してください</p>
                 </div>
@@ -74,7 +79,7 @@
                     <a href="{{ route('admin.user.index') }}" class="w-1/2 text-sm text-center cancel-btn">
                         戻る
                     </a>
-                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">変更する</a>
+                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">権限設定へ</a>
                 @endif
             </div>
 

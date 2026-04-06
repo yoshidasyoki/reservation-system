@@ -37,6 +37,11 @@ class UpdateRequest extends FormRequest
                 'pres_pass' => ['required'],
                 'password' => ['required', 'min:8', 'confirmed'],
             ],
+            'password-reissue' => [
+                'email' => ['required', 'email'],
+                'temp_pass' => ['required'],
+                'password' => ['required', 'min:8', 'confirmed'],
+            ],
             'admin-role' => [
                 'role' => ['required', Rule::in(['user', 'master'])]
             ],
@@ -62,6 +67,8 @@ class UpdateRequest extends FormRequest
             'pres_pass.required' => 'パスワードは必須です。',
             'password.min' => '8文字以上で入力してください。',
             'password.confirmed' => 'パスワードが一致しません。',
+
+            'temp_pass.required' => '仮パスワードは必須です',
 
             'role.required' => '権限選択は必須です',
             'role.in' => '不正な値です',

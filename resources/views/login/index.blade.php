@@ -41,9 +41,17 @@
         </button>
     </form>
 
-    <p class="text-center mt-4">
-        <a href="{{ route('user.create') }}" class="text-gray-600 hover:underline">
-            新規登録はこちら
-        </a>
-    </p>
+    <div class="text-center mt-4 text-gray-600">
+        <p>
+            <a href="{{ route('user.create') }}" class="hover:underline">
+                新規登録はこちら
+            </a>
+        </p>
+
+        <p>
+            <a href="{{ route('login.reissue') }}" class="hover:underline">
+                パスワード忘れはこちら
+            </a>
+        </p>
+    </div>
 @endsection
