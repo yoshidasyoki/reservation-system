@@ -14,8 +14,8 @@
                         <p class="flex-1 py-4">名前</p>
                         <p class="flex-1 py-4">所属</p>
                         <p class="flex-2 py-4">メールアドレス</p>
-                        <p class="w-24 py-4 text-center">権限</p>
-                        <p class="w-24 py-4 flex justify-center">操作</p>
+                        <p class="w-50 py-4 text-center">権限</p>
+                        <p class="w-12 py-4 text-center">操作</p>
                     </header>
 
                     @foreach ($users as $row => $user)
@@ -32,11 +32,24 @@
                                 <span class="flex-1 py-1.5 truncate">{{ $user->name }}</span>
                                 <span class="flex-1 py-1.5 truncate">{{ $user->group }}</span>
                                 <span class="flex-2 py-1.5 truncate">{{ $user->email }}</span>
-                                <span class="w-24 py-1.5 text-center">
-                                    {{ $user->role === 'master' ? '管理者' : '一般' }}
+                                <span class="w-50 py-1.5 text-center">
+                                    <div class="flex gap-3 items-center justify-center">
+                                        <div>
+                                            <i class="fa-regular fa-square-check"></i>
+                                            <span>一般</span>
+                                        </div>
+                                        <div>
+                                            @if ($user->role === 'master')
+                                                <i class="fa-regular fa-square-check"></i>
+                                            @else
+                                                <i class="fa-regular fa-square"></i>
+                                            @endif
+                                            <span>管理者</span>
+                                        </div>
+                                    </div>
                                 </span>
-                                <span class="w-24 py-1.5 flex justify-center items-center gap-2">
 
+                                <span class="w-12 py-1.5 flex justify-center items-center gap-2">
                                     @if ($user->id !== Auth::id())
                                         <form action="{{ route('admin.user.edit', $user->id) }}">
                                             <button type="submit">
@@ -45,6 +58,7 @@
                                         </form>
                                     @endif
                                 </span>
+
                             </div>
                         </a>
                     @endforeach
