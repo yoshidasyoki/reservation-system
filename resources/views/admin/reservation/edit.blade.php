@@ -21,26 +21,26 @@
 
             <div>
                 <p class="text-gray-600 mb-1">タイトル</p>
-                <p class="w-full input-form">{{ $reservation->title }}</p>
+                <p class="w-full disabled-form">{{ $reservation->title }}</p>
             </div>
 
             <div>
                 <p class="block text-gray-600 mb-1">予約日時</p>
                 <div class="flex items-center mb-4">
-                    <span class="inline-block input-form mr-1">
+                    <span class="inline-block disabled-form mr-1">
                         {{ substr($reservation->start, 0, 10) }}
                     </span>
-                    <span class="inline-block input-form w-16 text-center mr-2">
+                    <span class="inline-block disabled-form w-16 text-center mr-2">
                         {{ substr($reservation->start, 11, 2) }}
                     </span>
                     <span>時　から</span>
                 </div>
 
                 <div class="flex items-center mb-1">
-                    <span class="inline-block input-form mr-1">
+                    <span class="inline-block disabled-form mr-1">
                         {{ substr($reservation->end, 0, 10) }}
                     </span>
-                    <span class="inline-block input-form w-16 text-center mr-2">
+                    <span class="inline-block disabled-form w-16 text-center mr-2">
                         {{ substr($reservation->end, 11, 2) }}
                     </span>
                     <span>時　まで</span>
@@ -50,11 +50,11 @@
             <div>
                 <p class="block text-gray-600 mb-2">稼働時間</p>
                 <div class="flex items-center">
-                    <span class="inline-block input-form w-16 text-center">
+                    <span class="inline-block disabled-form w-16 text-center">
                         {{ intdiv($reservation->run_time, 60) }}
                     </span>
                     <span class="px-2">時間</span>
-                    <span class="inline-block input-form w-16 text-center">
+                    <span class="inline-block disabled-form w-16 text-center">
                         {{ $reservation->run_time % 60 }}
                     </span>
                     <span class="px-2">分</span>
@@ -63,7 +63,7 @@
 
             <div>
                 <p class="text-gray-600 mb-1">備考欄</p>
-                <textarea disabled class="input-form text-sm w-full h-20">{{ $reservation->comment }}</textarea>
+                <textarea disabled class="disabled-form text-sm w-full h-20">{{ $reservation->comment }}</textarea>
             </div>
 
             <form action="{{ route('admin.reservation.update', $reservation->id) }}" method="POST">

@@ -9,6 +9,7 @@ use App\Models\User;
 use App\Exceptions\FormErrorMsgException;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AdminUserController extends Controller
 {
@@ -19,8 +20,7 @@ class AdminUserController extends Controller
      */
     public function index()
     {
-        $users = User::paginate(10);
-        return view('admin.user.index', ['users' => $users]);
+        return view('admin.user.index', ['users' => $this->adminUserService->findUsers()]);
     }
 
     /**
@@ -63,7 +63,6 @@ class AdminUserController extends Controller
     public function update(UpdateRequest $request, string $id)
     {
         $form = $request->validated();
-        $user = User::findOrFail($id);
 
         try {
             $this->adminUserService->updateRole($id, $form);

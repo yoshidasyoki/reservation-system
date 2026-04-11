@@ -6,7 +6,7 @@
 @section('content-title', 'ユーザ管理')
 @section('content')
     <div class="flex flex-col justify-center items-center h-full">
-        <div class="w-3/4">
+        <div class="w-full px-10 lg:w-7/8 lg:px-0 xl:w-4/5">
 
             @if (count($users) > 0)
                 <div>
@@ -31,7 +31,7 @@
                             ])>
                                 <span class="flex-1 py-1.5 truncate">{{ $user->name }}</span>
                                 <span class="flex-1 py-1.5 truncate">{{ $user->group }}</span>
-                                <span class="flex-[2] py-1.5 truncate">{{ $user->email }}</span>
+                                <span class="flex-2 py-1.5 truncate">{{ $user->email }}</span>
                                 <span class="w-24 py-1.5 text-center">
                                     {{ $user->role === 'master' ? '管理者' : '一般' }}
                                 </span>

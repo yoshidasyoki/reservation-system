@@ -20,18 +20,18 @@
         <x-message></x-message>
     </div>
 
-    <div class="flex">
+    <div class="flex min-w-5xl">
         {{-- サイドバー --}}
-        <div class="h-full sticky top-0">
+        <div class="h-full w-3xs sticky top-0">
             @yield('sidebar')
         </div>
 
+        {{-- メインコンテンツ --}}
         <div class="flex flex-col flex-1 bg-gray-100 min-h-screen">
             <header class="p-5 border-b border-gray-400">
                 <h2 class="px-6 text-2xl text-gray-600">@yield('content-title')</h2>
             </header>
 
-            {{-- メインコンテンツ --}}
             @yield('content')
 
         </div>

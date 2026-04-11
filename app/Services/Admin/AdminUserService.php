@@ -9,9 +9,19 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Pagination\LengthAwarePaginator;
 
 class AdminUserService
 {
+    public function findUsers(): LengthAwarePaginator
+    {
+        $otherUsers = User::whereNot('id', Auth::id());
+        $myUser = User::where('id', Auth::id());
+
+        // ログイン者本人の情報がトップに来るようにデータを取得
+        return $myUser->union($otherUsers)->paginate(10);
+    }
+
     public function updateRole(string $adminUserId, array $form)
     {
         // 自分のアカウントは管理者権限を変更できないように制御

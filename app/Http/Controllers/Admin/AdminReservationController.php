@@ -19,9 +19,10 @@ class AdminReservationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $reservation = $this->adminReservationService->findReservations();
+        $reservation = $this->adminReservationService
+            ->findReservations($request->input('sort'), $request->input('order'));
         return view('admin.reservation.index', [
             'reservations' => $reservation
         ]);

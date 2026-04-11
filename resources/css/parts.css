@@ -27,6 +27,10 @@
   @apply bg-gray-50 rounded px-3 py-1 border border-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-300;
 }
 
+.disabled-form {
+  @apply text-gray-600 border border-gray-400 rounded px-4 py-1
+}
+
 .exe-btn {
   @apply bg-sky-400 text-white font-bold py-2 rounded hover:bg-sky-500 transition-all duration-300 cursor-pointer
 }

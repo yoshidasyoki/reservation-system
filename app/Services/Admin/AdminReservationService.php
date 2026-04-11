@@ -8,12 +8,28 @@ use \Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AdminReservationService
 {
-    public function findReservations(): LengthAwarePaginator
+    public function findReservations(?string $sort = '', ?string $order): LengthAwarePaginator
     {
-        // 削除アカウントの予約ステータスも変更できるように実装
-        return Reservation::with('user')
-            ->orderBy('created_at', 'desc')
-            ->paginate(10);
+        $reservations = Reservation::with('user')
+            ->where('end', '>', now())
+            // 承認待ステータスの予約を先頭に並び替えて出力
+            ->orderByRaw("
+                CASE
+                    WHEN status = 'pending' THEN 0
+                    ELSE 1
+                END ASC
+            ");
+
+        if (is_null($order)) {
+            $order = 'asc';
+        }
+
+        if ($sort) {
+            $reservations = $reservations->orderBy($sort, $order);
+        }
+
+        return $reservations->paginate(10)
+            ->withQueryString();
     }
 
     public function updateReservationStatus(string $id, string $status): string

@@ -10,6 +10,7 @@ use App\Services\ReservationService;
 use App\Models\Reservation;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 use Exception;
 
 class ReservationController extends Controller

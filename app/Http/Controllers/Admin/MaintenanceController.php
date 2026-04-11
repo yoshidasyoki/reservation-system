@@ -111,7 +111,6 @@ class MaintenanceController extends Controller
         $form = $request->validated();
         $maintenanceRecode = MaintenanceRecode::findOrFail($id);
 
-
         try {
             $maintenanceRecode->update($form);
             return to_route('admin.maintenance.index')->with('success', '記録を更新しました');
