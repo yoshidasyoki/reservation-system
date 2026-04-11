@@ -83,7 +83,7 @@
             'rounded',
             'hover:bg-gray-700',
             'underline underline-offset-4' => request()->routeIs(
-                'admin.setting.index'),
+                'admin.setting'),
         ])>
             設定
         </a>
