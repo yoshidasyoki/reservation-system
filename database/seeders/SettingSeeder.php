@@ -15,7 +15,7 @@ class SettingSeeder extends Seeder
     {
         Setting::create([
             'is_auto_approval' => true,
-            'threshold_date' => 4,
+            'approval_threshold_days' => '0',
         ]);
     }
 }

@@ -3,14 +3,16 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Http\Requests\MaintenanceRequest;
+use App\Http\Requests\Admin\MaintenanceRequest;
+use App\Services\Admin\MaintenanceService;
 use App\Models\MaintenanceRecode;
 use App\Models\MaintenanceCategory;
-use App\Services\Admin\MaintenanceService;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
 use Exception;
 use UnhandledMatchError;
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 
 class MaintenanceController extends Controller
 {
@@ -31,14 +33,9 @@ class MaintenanceController extends Controller
     {
         try {
             $resource = $request->query('resource');
-            match ($resource) {
-                'nozzle-change' => $this->maintenanceService->storeNozzleChange(Auth::id()),
-                'month-maintenance' => $this->maintenanceService->storeMonthMaintenance(Auth::id()),
-            };
+            $this->maintenanceService->storeFromChecklist($resource);
 
             return to_route('admin.maintenance.checklist')->with('success', '記録を保存しました');
-        } catch (UnhandledMatchError) {
-            return to_route('admin.maintenance.checklist')->with('failure', '不正なリクエストです');
         } catch (Exception) {
             return to_route('admin.maintenance.checklist')->with('failure', '処理に失敗しました');
         }
@@ -61,7 +58,7 @@ class MaintenanceController extends Controller
      */
     public function create()
     {
-        $categories = MaintenanceCategory::all();
+        $categories = MaintenanceCategory::whereNot('is_auto_check', true)->get();
         return view('admin.maintenance.create', [
             'categories' => $categories,
         ]);
@@ -99,8 +96,8 @@ class MaintenanceController extends Controller
     public function edit(string $id)
     {
         $maintenanceRecode = MaintenanceRecode::findOrFail($id);
-        $categories = MaintenanceCategory::all();
-        return view ('admin.maintenance.edit', [
+        $categories = MaintenanceCategory::whereNot('is_auto_check', true)->get();
+        return view('admin.maintenance.edit', [
             'maintenanceRecode' => $maintenanceRecode,
             'categories' => $categories,
         ]);
@@ -113,6 +110,7 @@ class MaintenanceController extends Controller
     {
         $form = $request->validated();
         $maintenanceRecode = MaintenanceRecode::findOrFail($id);
+
 
         try {
             $maintenanceRecode->update($form);

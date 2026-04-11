@@ -2,18 +2,18 @@
 
 namespace App\Http\Controllers\Admin;
 
-use App\Exceptions\FormErrorMsgException;
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Http\Requests\UserRequests\UpdateRequest;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use App\Services\Admin\AdminUserService;
+use App\Models\User;
+use App\Exceptions\FormErrorMsgException;
+
 use Illuminate\Http\Request;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Hash;
 
 class AdminUserController extends Controller
 {
+    public function __construct(private AdminUserService $adminUserService) {}
+
     /**
      * Display a listing of the resource.
      */
@@ -66,22 +66,7 @@ class AdminUserController extends Controller
         $user = User::findOrFail($id);
 
         try {
-            // 自分のアカウントは管理者権限を変更できないように制御
-            if ($id == Auth::id()) {
-                return redirect()->route('admin.user.edit', ['user' => $id])->withErrors(['role' => '自分の管理者権限は変更できません'])->withInput();
-            }
-
-            // 管理人(adminアカウントは除く)が0人にならないように制御
-
-            DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-            DB::transaction(function () use ($form, $user) {
-                $user->update($form);
-                $hasAdminAccount = User::where('role', 'master')->exists();
-                if (!$hasAdminAccount) {
-                    throw new FormErrorMsgException('role', '管理者が0人となるため処理を実行できません');
-                }
-            });
-
+            $this->adminUserService->updateRole($id, $form);
             return redirect()->route('admin.user.index')->with('success', '更新が完了しました。');
         } catch (FormErrorMsgException $e) {
             return redirect()->route('admin.user.edit', ['user' => $id])->withErrors([$e->getName() => $e->getMessage()])->withInput();
@@ -96,17 +81,14 @@ class AdminUserController extends Controller
         //
     }
 
-    public function regenerate(string $id)
+    public function reissue(string $id)
     {
         $user = User::findOrFail($id);
-
-        $tempPass = Str::random(10);
-        $hashedTempPass = Hash::make($tempPass);
-        $user->update(['temp_pass' => $hashedTempPass]);
+        $tempPass = $this->adminUserService->generateTempPass($user);
 
         return view('admin.user.reissue', [
             'user' => $user,
             'tempPass' => $tempPass,
-        ])->with('success', '発行が完了しました');
+        ]);
     }
 }

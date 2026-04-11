@@ -74,7 +74,7 @@ class LoginController extends Controller
             ];
             $user->update($setData);
 
-            return to_route('login.index')->with('success', '再設定が完了しました');
+            return to_route('login')->with('success', '再設定が完了しました');
 
         } catch(FormErrorMsgException $e) {
             return to_route('login.reissue')->withErrors([$e->getName() => $e->getMessage()])->withInput();

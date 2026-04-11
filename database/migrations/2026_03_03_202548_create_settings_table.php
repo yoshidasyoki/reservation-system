@@ -13,8 +13,8 @@ return new class extends Migration
     {
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
-            $table->boolean('is_auto_approval')->default(true);
-            $table->unsignedInteger('threshold_date')->default(4);
+            $table->boolean('is_auto_approval')->default(false);
+            $table->unsignedInteger('approval_threshold_days')->default(0);
         });
     }
 

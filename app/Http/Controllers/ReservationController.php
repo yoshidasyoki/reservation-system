@@ -2,33 +2,27 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
+use App\Exceptions\OverlapReservationException;
 use App\Http\Requests\ReservationRequests\ReservationRequest;
 use App\Http\Requests\ReservationRequests\FetchRequest;
-use App\Http\Requests\UserRequests\UpdateRequest;
-use App\Services\Reservation\CreateService;
-use App\Services\Reservation\UpdateService;
-use App\Services\Reservation\DeleteService;
+
+use App\Services\ReservationService;
 use App\Models\Reservation;
-use App\Services\Reservation\FindService;
-use Carbon\Carbon;
+
+use Illuminate\Support\Facades\Auth;
 use Exception;
 
 class ReservationController extends Controller
 {
     public function __construct(
-        private FindService $findService,
-        private CreateService $createService,
-        private UpdateService $updateService,
-        private DeleteService $deleteService,
+        private ReservationService $reservationService,
     ) {}
 
+    // 非同期処理によるリクエストを扱う（トップ画面に表示されている月の予約情報を取得する処理）
     public function fetchReservations(FetchRequest $request)
     {
         $queryParams = $request->validated();
-        return $this->findService->fetchReservations($queryParams['start'], $queryParams['end']);
+        return $this->reservationService->fetchReservations($queryParams['start'], $queryParams['end']);
     }
 
     /**
@@ -38,7 +32,7 @@ class ReservationController extends Controller
     {
         $userId = Auth::id();
         return view('reservation.index', [
-            'reservations' => $this->findService->findReservationsbyUser($userId)
+            'reservations' => $this->reservationService->findReservationsByUser($userId)
         ]);
     }
 
@@ -58,8 +52,10 @@ class ReservationController extends Controller
         $form = $request->validated();
 
         try {
-            $this->createService->store($form);
+            $this->reservationService->store($form);
             return to_route('home')->with('success', '処理が完了しました');
+        } catch (OverlapReservationException) {
+            return back()->with('failure', '既に予約が入っています')->withInput();
         } catch (Exception) {
             return back()->with('failure', '処理に失敗しました')->withInput();
         }
@@ -81,7 +77,7 @@ class ReservationController extends Controller
         $reservation = Reservation::findOrFail($id);
         $this->authorize('update', $reservation);
 
-        $reservationData = $this->updateService->convertToViewForm($reservation);
+        $reservationData = $this->reservationService->convertToViewForm($reservation);
         return view('reservation.edit', $reservationData);
     }
 
@@ -94,7 +90,7 @@ class ReservationController extends Controller
 
         $form = $request->validated();
         try {
-            $this->updateService->update($form, $id);
+            $this->reservationService->update($form, $id);
             return to_route('reservation.index')->with('success', '変更が完了しました');
         } catch (Exception) {
             return back()->with('failure', '処理に失敗しました')->withInput();
@@ -109,7 +105,7 @@ class ReservationController extends Controller
         $reservation = Reservation::findOrfail($id);
         $this->authorize('delete', $reservation);
 
-        $this->deleteService->delete($reservation);
+        $reservation->delete();
         return to_route('reservation.index')->with('success', '取消が完了しました');
     }
 }

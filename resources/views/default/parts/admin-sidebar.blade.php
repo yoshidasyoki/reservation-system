@@ -75,6 +75,18 @@
         ])>
             ユーザ管理
         </a>
+
+        <a href="{{ route('admin.setting') }}" @class([
+            'block',
+            'px-3',
+            'py-2',
+            'rounded',
+            'hover:bg-gray-700',
+            'underline underline-offset-4' => request()->routeIs(
+                'admin.setting.index'),
+        ])>
+            設定
+        </a>
     </nav>
 
     <div class="p-8 border-t border-gray-700 space-y-1">

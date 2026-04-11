@@ -48,7 +48,7 @@
                     戻る
                 </a>
 
-                <form action="{{ route('admin.user.regenerate', $user->id) }}" method="POST" class="w-1/2">
+                <form action="{{ route('admin.user.reissue', $user->id) }}" method="POST" class="w-1/2">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="w-full text-sm text-center exe-btn">

@@ -29,7 +29,7 @@
                         <div class="flex">
                             <span class="text-gray-600">仮パスワード：</span>
 
-                            <form action="{{ route('admin.user.regenerate', $user->id) }}" method="POST">
+                            <form action="{{ route('admin.user.reissue', $user->id) }}" method="POST">
                                 @csrf
                                 @method('PATCH')
                                 <button type="submit" class="text-sky-600 cursor-pointer hover:underline">

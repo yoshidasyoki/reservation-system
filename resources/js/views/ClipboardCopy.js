@@ -5,11 +5,17 @@ export class ClipboardCopy {
     this.coppiedMessageEl = document.getElementById('js-coppied-message');
   }
 
-  clipboard() {
-    this.btn.addEventListener('click', () => {
-      const text = this.clipboardEl.textContent;
-      navigator.clipboard.writeText(text);
-      this.coppiedMessageEl.classList.remove('hidden');
-    })
+  run() {
+    this.#clipboard()
+  }
+
+  #clipboard() {
+    if (this.btn) {
+      this.btn.addEventListener('click', () => {
+        const text = this.clipboardEl.textContent;
+        navigator.clipboard.writeText(text);
+        this.coppiedMessageEl.classList.remove('hidden');
+      });
+    }
   }
 }

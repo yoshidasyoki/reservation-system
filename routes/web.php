@@ -11,6 +11,7 @@ use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminReservationController;
 use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\SettingController;
 
 // Route::get('/', function () {
 //     return view('welcome');
@@ -40,12 +41,21 @@ Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservatio
 Route::resource('reservation', ReservationController::class)->middleware('auth');
 
 // ---- 管理者ユーザ操作 ----
+// トップページ
 Route::get('/admin', [AdminHomeController::class, 'index'])->name('admin.home');
+
+// 予約管理
 Route::resource('admin/reservation', AdminReservationController::class)->names('admin.reservation');
 
+// メンテナンス管理
 Route::get('/admin/maintenance/checklist', [MaintenanceController::class, 'checklist'])->name('admin.maintenance.checklist');
 Route::post('/admin/maintenance/checklist', [MaintenanceController::class, 'storeFromChecklist'])->name('admin.maintenance.checklist.store');
 Route::resource('admin/maintenance', MaintenanceController::class)->names('admin.maintenance');
 
-Route::patch('/admin/user/{user}/reissue/regenerate', [AdminUserController::class, 'regenerate'])->name('admin.user.regenerate');
+// ユーザ管理
+Route::patch('/admin/user/{user}/reissue', [AdminUserController::class, 'reissue'])->name('admin.user.reissue');
 Route::resource('admin/user', AdminUserController::class)->names('admin.user');
+
+// 設定
+Route::get('admin/setting', [SettingController::class, 'index'])->name('admin.setting');
+Route::put('admin/setting/approval', [SettingController::class, 'update'])->name('admin.setting.approval');

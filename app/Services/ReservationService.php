@@ -1,0 +1,130 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Reservation;
+use App\Models\Setting;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Carbon\Carbon;
+use App\Exceptions\OverlapReservationException;
+
+class ReservationService
+{
+    // ---- 月ごとの予約を取得する処理（ReservationControllerの「fetchReservations」に該当） ----
+    public function fetchReservations(string $start, string $end)
+    {
+        return Reservation::select('title', 'users.name as user', 'status', 'start', 'end')
+            ->join('users', 'users.id', '=', 'reservations.user_id')
+            ->where('start', '>=', $start)
+            ->where('end', '<=', $end)
+            ->whereIn('status', ['pending', 'approved'])
+            ->get();
+    }
+
+    // ---- ログインユーザの予約を一覧取得する処理（ReservationControllerの「index」に該当） ----
+    public function findReservationsByUser(string $userId): LengthAwarePaginator
+    {
+        return Reservation::where('user_id', $userId)
+            ->where('end', '>=', now()->format('Y-m-d H:i'))
+            ->orderBy('start', 'desc')
+            ->paginate(10);
+    }
+
+    // ---- 予約の新規追加処理（ReservationControllerの「store」に該当） ----
+    public function store(array $form): void
+    {
+        $form['user_id'] = Auth::id();
+        $form['status'] = $this->setStatus($form['start'], $form['end']);
+        $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
+
+        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        DB::transaction(function () use ($form) {
+            if ($this->hasOverlapReservation($form)) {
+                throw new OverlapReservationException();
+            }
+
+            Reservation::create($form);
+        });
+    }
+
+    // ---- 予約の更新処理（ReservationControllerの「edit, update」に該当） ----
+    public function convertToViewForm(Reservation $reservation): array
+    {
+        return [
+            'reservation' => $reservation,
+            'start' => [
+                'day' => Carbon::parse($reservation->start)->format('Y-m-d'),
+                'hour' => Carbon::parse($reservation->start)->hour,
+            ],
+            'end' => [
+                'day' => Carbon::parse($reservation->end)->format('Y-m-d'),
+                'hour' => Carbon::parse($reservation->end)->hour,
+            ],
+            'runTime' => [
+                'hour' => intdiv($reservation->run_time, 60),
+                'minute' => $reservation->run_time % 60,
+            ],
+        ];
+    }
+
+    public function update(array $form, int $reservationId): void
+    {
+        $form['status'] = $this->setStatus($form['start'], $form['end']);
+        $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
+
+        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        DB::transaction(function () use ($form, $reservationId) {
+            if ($this->hasOverlapReservation($form, $reservationId)) {
+                throw new OverlapReservationException();
+            }
+
+            $reservation = Reservation::findOrFail($reservationId);
+            $reservation->fill($form)->update();
+        });
+    }
+
+
+
+    // ---- これ以降は共通使用のメソッドを記載 ----
+    // 予約に対して「自動承認 or 承認制」のどちらを適応させるかを判定
+    private function setStatus(string $formStart, string $formEnd): string
+    {
+        $start = Carbon::parse($formStart);
+        $end = Carbon::parse($formEnd);
+        $setting = Setting::findOrFail(1);
+
+        // 初期値は設定が承認制であるとして扱う
+        $isAutoApproval = false;
+
+        // 設定が自動承認であるかを判定
+        if ($setting->is_auto_approval) {
+            $isAutoApproval = true;
+        }
+
+        // 予約期間が指定日数よりも短ければ自動承認扱いとする
+        $thresholdDay = $setting->approval_threshold_days;
+        $useDay = $start->diffInDays($end);
+        if ($useDay < $thresholdDay) {
+            $isAutoApproval = true;
+        }
+
+        return $isAutoApproval === true ? 'approved' : 'pending';
+    }
+
+    // 入力欄の「●時間●●分」を分単位に変換する
+    private function calcConvertToMinute($hour, $minute)
+    {
+        return ($hour * 60 + $minute);
+    }
+
+    private function hasOverlapReservation(array $form, string $reservationId = ''): bool
+    {
+        return Reservation::where('start', '<', $form['end'])
+            ->where('end', '>', $form['start'])
+            ->whereNot('id', $reservationId)
+            ->whereNotIn('status', ['rejected'])
+            ->exists();
+    }
+}
