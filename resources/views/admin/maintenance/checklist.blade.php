@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="flex justify-center">
-        <div class="w-3/4 my-12 space-y-6">
+        <div class="my-12 space-y-6 w-5/6 xl:w-3/4">
 
             <div @class([
                 'border-2',

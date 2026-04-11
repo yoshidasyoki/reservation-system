@@ -6,14 +6,18 @@ use Closure;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
-class StatusLabel extends Component
+class StatusCard extends Component
 {
     public string $label;
+    public string $status;
+
     /**
      * Create a new component instance.
      */
     public function __construct(string $status)
     {
+        $this->status = $status;
+
         $this->label = match ($status) {
             'pending' => '承認待',
             'approved' => '承認済',
@@ -26,6 +30,6 @@ class StatusLabel extends Component
      */
     public function render(): View|Closure|string
     {
-        return view('components.status-label');
+        return view('components.status-card');
     }
 }
