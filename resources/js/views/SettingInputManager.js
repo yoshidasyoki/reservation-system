@@ -7,8 +7,8 @@ export class SettingInputManager {
     }
 
     this.thresholdEl = {
-      triggerShowEl: document.getElementById('input_threshold'),
-      triggerHiddenEl: document.getElementById('non_input_threshold'),
+      triggerShowEl: document.getElementById('semi_approval'),
+      triggerHiddenEl: document.getElementById('all_approval'),
       observeEl: document.getElementById('js-input-threshold-days'),
     };
   }
@@ -20,15 +20,23 @@ export class SettingInputManager {
 
   // ラジオボタンに応じて任意の入力欄の表示・非表示を切り替え
   #formInputControlle(targetEl) {
-    targetEl.triggerHiddenEl.addEventListener('click', () => {
-      targetEl.observeEl.disabled = true;
-      targetEl.observeEl.classList.add('hidden');
-    });
+    if (targetEl.triggerHiddenEl.checked === true) {
+      this.#inactiveForm(targetEl.observeEl);
+    }
 
-    targetEl.triggerShowEl.addEventListener('click', () => {
-      targetEl.observeEl.disabled = false;
-      targetEl.observeEl.classList.remove('hidden');
-    });
+    targetEl.triggerHiddenEl.addEventListener('click', () => this.#inactiveForm(targetEl.observeEl));
+    targetEl.triggerShowEl.addEventListener('click', () => this.#activeForm(targetEl.observeEl));
+  }
 
+  #inactiveForm(target) {
+    target.classList.add('text-gray-400');
+    const inputEls = target.querySelectorAll('input');
+    inputEls.forEach(inputEl => inputEl.disabled = true);
+  }
+
+  #activeForm(target) {
+    target.classList.remove('text-gray-400');
+    const inputEls = target.querySelectorAll('input');
+    inputEls.forEach(inputEl => inputEl.disabled = false);
   }
 }

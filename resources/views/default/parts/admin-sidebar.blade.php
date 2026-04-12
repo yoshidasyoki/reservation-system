@@ -76,14 +76,14 @@
             ユーザ管理
         </a>
 
-        <a href="{{ route('admin.setting') }}" @class([
+        <a href="{{ route('admin.setting.index') }}" @class([
             'block',
             'px-3',
             'py-2',
             'rounded',
             'hover:bg-gray-700',
             'underline underline-offset-4' => request()->routeIs(
-                'admin.setting'),
+                'admin.setting.index'),
         ])>
             設定
         </a>

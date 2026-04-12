@@ -26,7 +26,7 @@ class AdminUserService
     {
         // 自分のアカウントは管理者権限を変更できないように制御
         if ($adminUserId == Auth::id()) {
-            throw new FormErrorMsgException('role', '自分の管理者権限は変更できません');
+            throw new FormErrorMsgException('role', '自分の権限は変更できません');
         }
 
         // 管理人(adminアカウントは除く)が0人にならないように制御

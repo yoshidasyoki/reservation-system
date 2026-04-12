@@ -35,9 +35,11 @@ class MaintenanceController extends Controller
             $resource = $request->query('resource');
             $this->maintenanceService->storeFromChecklist($resource);
 
-            return to_route('admin.maintenance.checklist')->with('success', '記録を保存しました');
+            return to_route('admin.maintenance.checklist')
+                ->with('success', '記録を保存しました');
         } catch (Exception) {
-            return to_route('admin.maintenance.checklist')->with('failure', '処理に失敗しました');
+            return to_route('admin.maintenance.checklist')
+                ->with('failure', '処理に失敗しました');
         }
     }
     /**
@@ -73,9 +75,12 @@ class MaintenanceController extends Controller
 
         try {
             $this->maintenanceService->storeCustomMaintenance(Auth::id(), $form);
-            return to_route('admin.maintenance.checklist')->with('success', '記録を保存しました');
+            return to_route('admin.maintenance.checklist')
+                ->with('success', '記録を保存しました');
         } catch (Exception) {
-            return to_route('admin.maintenance.create')->with('failure', '処理に失敗しました')->withInput();
+            return to_route('admin.maintenance.create')
+                ->with('failure', '処理に失敗しました')
+                ->withInput();
         }
     }
 
@@ -113,9 +118,12 @@ class MaintenanceController extends Controller
 
         try {
             $maintenanceRecode->update($form);
-            return to_route('admin.maintenance.index')->with('success', '記録を更新しました');
+            return to_route('admin.maintenance.index')
+                ->with('success', '記録を更新しました');
         } catch (Exception) {
-            return to_route('admin.maintenance.edit', ['maintenance' => $id])->with('failure', '処理に失敗しました')->withInput();
+            return to_route('admin.maintenance.edit', ['maintenance' => $id])
+                ->with('failure', '処理に失敗しました')
+                ->withInput();
         }
     }
 
@@ -125,6 +133,7 @@ class MaintenanceController extends Controller
     public function destroy(string $id)
     {
         MaintenanceRecode::findOrFail($id)->delete();
-        return to_route('admin.maintenance.index')->with('success', '記録を削除しました');
+        return to_route('admin.maintenance.index')
+            ->with('success', '記録を削除しました');
     }
 }

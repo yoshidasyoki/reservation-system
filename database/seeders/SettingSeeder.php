@@ -13,9 +13,27 @@ class SettingSeeder extends Seeder
      */
     public function run(): void
     {
-        Setting::create([
-            'is_auto_approval' => true,
-            'approval_threshold_days' => '0',
-        ]);
+        Setting::insert(
+            [
+                [
+                    'is_selected' => false,
+                    'is_auto_approval' => true,
+                    'approval_condition' => 'auto',
+                    'approval_threshold_days' => null
+                ],
+                [
+                    'is_selected' => false,
+                    'is_auto_approval' => false,
+                    'approval_condition' => 'all_approval',
+                    'approval_threshold_days' => null,
+                ],
+                [
+                    'is_selected' => true,
+                    'is_auto_approval' => false,
+                    'approval_condition' => 'semi_approval',
+                    'approval_threshold_days' => 4,
+                ]
+            ]
+        );
     }
 }

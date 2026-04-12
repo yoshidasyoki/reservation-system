@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Admin;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class SettingRequest extends FormRequest
 {
@@ -22,14 +23,14 @@ class SettingRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'is_auto_approval' => 'required',
+            'is_auto_approval' => ['required', 'boolean'],
         ];
 
-        if ($this->isAutoApproval()) {
-            $rules['is_input_threshold'] = 'required';
+        if (!$this->input('is_auto_approval')) {
+            $rules['approval_condition'] = ['required', Rule::in(['all_approval', 'semi_approval'])];
         }
 
-        if ($this->isAutoApproval() && $this->isInputThreshold()) {
+        if ($this->input('approval_condition') === 'semi_approval') {
             $rules['approval_threshold_days'] = ['required', 'integer', 'gte:1'];
         }
 
@@ -40,22 +41,12 @@ class SettingRequest extends FormRequest
     {
         return [
             'is_auto_approval.required' => '承認設定は必須です',
-            'is_input_threshold.required' => '承認条件は必須です',
-            'approval_threshold_days.required' => '日数を指定してください',
+            'is_auto_approval.boolean' => '不正なアクセスです',
+            'approval_condition.required' => '承認条件は必須です',
+            'approval_condition.in' => '不正なリクエストです',
+            'approval_threshold_days.required' => '指定日数を入力してください',
             'approval_threshold_days.integer' => '整数値を入力してください',
             'approval_threshold_days.gte' => '1日以上で設定してください',
         ];
-    }
-
-    // 承認設定欄の選択が「自動承認」であればtureを、「承認制」であればfalseを返す
-    private function isAutoApproval(): bool
-    {
-        return ($this->input('is_auto_approval') === '0');
-    }
-
-    // 承認条件欄の選択が「日数指定」であればtureを、「すべて承認制」であればfalseを返す
-    private function isInputThreshold(): bool
-    {
-        return ($this->input('is_input_threshold') === '1');
     }
 }

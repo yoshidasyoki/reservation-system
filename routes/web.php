@@ -60,6 +60,8 @@ Route::middleware(AdminMiddleware::class)->group(function() {
     Route::resource('admin/user', AdminUserController::class)->names('admin.user');
 
     // 設定
-    Route::get('admin/setting', [SettingController::class, 'index'])->name('admin.setting');
-    Route::put('admin/setting/approval', [SettingController::class, 'update'])->name('admin.setting.approval');
+    // Route::get('admin/setting/{setting}', [SettingController::class, 'index'])->name('admin.setting.index');
+    Route::get('admin/setting', [SettingController::class, 'index'])->name('admin.setting.index');
+    Route::get('admin/setting/edit', [SettingController::class, 'edit'])->name('admin.setting.edit');
+    Route::put('admin/setting/{setting}', [SettingController::class, 'update'])->name('admin.setting.update');
 });

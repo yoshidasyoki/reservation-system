@@ -66,9 +66,13 @@ class AdminUserController extends Controller
 
         try {
             $this->adminUserService->updateRole($id, $form);
-            return redirect()->route('admin.user.index')->with('success', '更新が完了しました。');
+            return to_route('admin.user.index')
+                ->with('success', '更新が完了しました。');
         } catch (FormErrorMsgException $e) {
-            return redirect()->route('admin.user.edit', ['user' => $id])->withErrors([$e->getName() => $e->getMessage()])->withInput();
+            return to_route('admin.user.edit', ['user' => $id])
+                ->with('failure', '登録に失敗しました')
+                ->withErrors([$e->getName() => $e->getMessage()])
+                ->withInput();
         }
     }
 
