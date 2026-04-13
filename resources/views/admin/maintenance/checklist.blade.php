@@ -17,15 +17,22 @@
                 'flex',
                 'justify-between',
                 'items-center',
-                'bg-red-50' => $sumRunHours >= 1000,
-                'border-red-400' => $sumRunHours >= 1000,
-                'border-gray-300' => $sumRunHours < 1000,
+                'border-gray-300' => $nozzleReplace['status'] === 'ok',
+                'border-amber-400' => $nozzleReplace['status'] === 'near',
+                'border-red-400' => $nozzleReplace['status'] === 'over',
+                'bg-amber-50' => $nozzleReplace['status'] === 'near',
+                'bg-red-50' => $nozzleReplace['status'] === 'over',
             ])>
                 <div>
-                    @if ($sumRunHours >= 1000)
+                    @if ($nozzleReplace['status'] === 'over')
                         <div class="text-red-500 mb-1">
                             <i class="fa-solid fa-circle-exclamation"></i>
                             <span>交換時期を超過しています</span>
+                        </div>
+                    @elseif ($nozzleReplace['status'] === 'near')
+                        <div class="text-amber-500 mb-1">
+                            <i class="fa-solid fa-triangle-exclamation"></i>
+                            <span>交換時期が近づいています</span>
                         </div>
                     @endif
 
@@ -39,27 +46,35 @@
                 </div>
 
                 <div class="text-xl">
-                    {{ $sumRunHours }} / 1000 時間
+                    {{ $nozzleReplace['hours'] }} / 1000 時間
                 </div>
 
-                <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'nozzle-change']) }}" class="js-recode-confirm" method="POST">
+                <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'nozzle-change']) }}"
+                    class="js-recode-confirm" method="POST">
                     @csrf
                     <button type="submit" class="exe-btn px-8">交換実施</button>
                 </form>
             </div>
 
             <div @class([
+                'p-8',
                 'border-2',
                 'rounded-lg',
-                'p-8',
-                'border-red-400' => $maintenance['span'] > 30,
-                'border-gray-300' => $maintenance['span'] <= 30,
-                'bg-red-50' => $maintenance['span'] > 30,
+                'border-gray-300' => $regularCheck['status'] === 'ok',
+                'border-amber-400' => $regularCheck['status'] === 'near',
+                'border-red-400' => $regularCheck['status'] === 'over',
+                'bg-amber-50' => $regularCheck['status'] === 'near',
+                'bg-red-50' => $regularCheck['status'] === 'over',
             ])>
-                @if ($maintenance['span'] > 30)
+                @if ($regularCheck['status'] === 'over')
                     <div class="text-red-500 mb-1">
                         <i class="fa-solid fa-circle-exclamation"></i>
                         <span>点検時期を過ぎています</span>
+                    </div>
+                @elseif ($regularCheck['status'] === 'near')
+                    <div class="text-amber-500 mb-1">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>点検時期が近づいています</span>
                     </div>
                 @endif
 
@@ -67,10 +82,10 @@
                     <h2 class="text-lg">1ヶ月定期点検</h2>
 
                     <span class="text-gray-600">
-                        @if ($maintenance['isInitUse'])
-                        （初回使用日は、{{ date('Y年m月d日', strtotime($maintenance['checkDate'])) }}）
+                        @if ($regularCheck['isInitUse'])
+                            （初回使用日は、{{ date('Y年m月d日', strtotime($regularCheck['checkDate'])) }}）
                         @else
-                        （前回実施日は、{{ date('Y年m月d日', strtotime($maintenance['checkDate'])) }}）
+                            （前回実施日は、{{ date('Y年m月d日', strtotime($regularCheck['checkDate'])) }}）
                         @endif
                     </span>
                 </div>
@@ -82,7 +97,8 @@
                 </div>
 
                 <div class="text-right">
-                    <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'month-maintenance']) }}" class="js-recode-confirm" method="POST">
+                    <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'month-maintenance']) }}"
+                        class="js-recode-confirm" method="POST">
                         @csrf
                         <button type="submit" class="exe-btn px-8">点検実施</button>
                     </form>

@@ -20,12 +20,12 @@ class MaintenanceController extends Controller
 
     public function checklist()
     {
-        $sumRunHours = $this->maintenanceService->calcRunHours();
-        $maintenance = $this->maintenanceService->calcMaintenanceSpan();
+        $nozzleReplace = $this->maintenanceService->judgeNozzleReplace();
+        $regularCheck = $this->maintenanceService->judgeRegularCheck();
 
         return view('admin.maintenance.checklist', [
-            'sumRunHours' => $sumRunHours,
-            'maintenance' => $maintenance,
+            'nozzleReplace' => $nozzleReplace,
+            'regularCheck' => $regularCheck,
         ]);
     }
 

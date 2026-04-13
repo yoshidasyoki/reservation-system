@@ -10,27 +10,14 @@ use Carbon\Carbon;
 
 class MaintenanceService
 {
-    public function calcRunHours(): int
-    {
-        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', 1)
-            ->orderBy('updated_at', 'desc')
-            ->first();
+    private const NOZZLE_REPLACE_CATEGORY_ID = 1;
 
-        if ($lastMaintenance) {
-            $sumRunMinutes = Reservation::where('status', 'approved')
-                ->where('updated_at', '>', $lastMaintenance->created_at)
-                ->sum('run_time');
-            $sumRunHours = ceil($sumRunMinutes / 60);
-        } else {
-            $sumRunMinutes = Reservation::where('status', 'approved')
-                ->sum('run_time');
-            $sumRunHours = ceil($sumRunMinutes / 60);
-        }
+    private const NOTICE_NEAR_REPLACE_HOURS = 950;
+    private const LIMIT_REPLACE_HOURS = 1000;
+    private const NOTICE_NEAR_REGULAR_CHECK_DAYS = 25;
+    private const LIMIT_REGULAR_CHECK_DAYS = 30;
 
-        return $sumRunHours;
-    }
-
-    public function calcMaintenanceSpan(): array
+    public function judgeRegularCheck(): array
     {
         $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', 2)
             ->orderBy('updated_at', 'desc')
@@ -38,22 +25,48 @@ class MaintenanceService
 
         $maintenance = [];
         if ($lastMaintenance) {
+            // 前回点検からの経過期間を算出
+            $span = Carbon::parse($lastMaintenance['day'])->diffInDays(now());
+            $maintenance['status'] =  match (true) {
+                $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
+                $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
+                $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
+            };
             $maintenance['checkDate'] = $lastMaintenance->created_at;
-            $maintenance['span'] = Carbon::parse($lastMaintenance['day'])->diffInDays(now());
             $maintenance['isInitUse'] = false;
         } else {
+            // まだ一度も点検を実施していない場合は初回使用からの経過期間を算出（新品の機械を購入したときを想定）
             $maintenance['checkDate'] = Reservation::where('status', 'approved')
                 ->orderBy('start', 'asc')
                 ->first()
                 ->start;
-            $maintenance['span'] = Carbon::parse($maintenance['checkDate'])->diffInDays(now());
+            $span = Carbon::parse($maintenance['checkDate'])->diffInDays(now());
+            $maintenance['status'] =  match (true) {
+                $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
+                $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
+                $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
+            };
             $maintenance['isInitUse'] = true;
         }
 
         return $maintenance;
     }
 
-    //
+    public function judgeNozzleReplace(): array
+    {
+        $sumRunHours = $this->calcRunHours();
+        $status = match (true) {
+            $sumRunHours > self::LIMIT_REPLACE_HOURS => 'over',
+            $sumRunHours >= self::NOTICE_NEAR_REPLACE_HOURS => 'near',
+            $sumRunHours < self::NOTICE_NEAR_REPLACE_HOURS => 'ok',
+        };
+
+        return [
+            'hours' => $this->calcRunHours(),
+            'status' => $status,
+        ];
+    }
+
     public function storeCustomMaintenance(string $userId, array $form): void
     {
         $maintenanceRecode = new MaintenanceRecode();
@@ -101,5 +114,28 @@ class MaintenanceService
         ];
 
         $maintenanceRecode->fill($setData)->save();
+    }
+
+    // 前回のノズル交換からの稼働時間を計算するメソッド
+    private function calcRunHours(): int
+    {
+        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', self::NOZZLE_REPLACE_CATEGORY_ID)
+            ->orderBy('updated_at', 'desc')
+            ->first();
+
+        if ($lastMaintenance) {
+            $sumRunMinutes = Reservation::where('status', 'approved')
+                ->where('updated_at', '>', $lastMaintenance->created_at)
+                ->where('end', '<', now())
+                ->sum('run_time');
+            $sumRunHours = ceil($sumRunMinutes / 60);
+        } else {
+            $sumRunMinutes = Reservation::where('status', 'approved')
+                ->where('end', '<', now())
+                ->sum('run_time');
+            $sumRunHours = ceil($sumRunMinutes / 60);
+        }
+
+        return $sumRunHours;
     }
 }

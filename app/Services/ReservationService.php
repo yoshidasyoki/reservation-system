@@ -99,7 +99,7 @@ class ReservationService
         $isAutoApproval = false;
 
         // 設定が自動承認であるかを判定
-        if ($setting->is_auto_approval) {
+        if ($setting->is_auto_approval === true) {
             $isAutoApproval = true;
         }
 
