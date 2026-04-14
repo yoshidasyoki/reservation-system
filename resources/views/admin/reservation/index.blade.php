@@ -34,8 +34,8 @@
                             <span class="flex-1 px-2 py-1 flex justify-center items-center">
                                 <x-status-card status="{{ $reservation->status }}"></x-status-card>
                             </span>
-                            <span class="flex-1 px-2 py-1.5 truncate">{{ substr($reservation->start, 0, -3) }}</span>
-                            <span class="flex-1 px-2 py-1.5 truncate">{{ substr($reservation->end, 0, -3) }}</span>
+                            <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->start->format('Y-m-d H:i') }}</span>
+                            <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->end->format('Y-m-d H:i') }}</span>
                             <span class="flex-1 py-1.5 truncate text-left">{{ $reservation->title }}</span>
                             <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->user->name }}</span>
                         </div>

@@ -94,7 +94,7 @@ class ReservationRequest extends FormRequest
         ];
     }
 
-    private function generateDateStr(?string $day, ?int $hour)
+    private function generateDateStr(?string $day, ?int $hour): ?Carbon
     {
         if (is_null($day) || is_null($hour)) {
             return null;
@@ -104,7 +104,7 @@ class ReservationRequest extends FormRequest
         $date = Carbon::createFromFormat(
             $this->dateFormat,
             "{$day} {$hour}:00"
-        )->format($this->dateFormat);
+        );
         return $date;
     }
 }

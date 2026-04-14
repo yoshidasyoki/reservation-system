@@ -19,8 +19,17 @@ class Reservation extends Model
         'comment',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'start' => 'datetime',
+            'end' => 'datetime',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
     }
+
 }

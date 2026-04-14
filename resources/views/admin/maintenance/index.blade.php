@@ -27,7 +27,7 @@
                             'hover:bg-gray-300',
                             'bg-stone-200' => $row % 2 === 0,
                         ])>
-                            <span class="w-32 py-1.5 truncate">{{ substr($maintenanceRecode->maintenance_date, 0, 10) }}</span>
+                            <span class="w-32 py-1.5 truncate">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
                             <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->title }}</span>
                             <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->maintenanceCategory->name }}</span>
                             <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->user->name }}</span>

@@ -48,7 +48,7 @@ class MaintenanceController extends Controller
     public function index()
     {
         $maintenanceRecodes = MaintenanceRecode::with(['user', 'maintenanceCategory'])
-            ->orderBy('created_at', 'desc')
+            ->orderBy('maintenance_date', 'desc')
             ->paginate(10);
         return view('admin.maintenance.index', [
             'maintenanceRecodes' => $maintenanceRecodes,
@@ -101,9 +101,15 @@ class MaintenanceController extends Controller
     public function edit(string $id)
     {
         $maintenanceRecode = MaintenanceRecode::findOrFail($id);
+
+        // ワンクリック保存でメンテナンス記録を登録したかをチェック
+        $isAutoCheck = $maintenanceRecode->maintenanceCategory->is_auto_check;
+
         $categories = MaintenanceCategory::whereNot('is_auto_check', true)->get();
+
         return view('admin.maintenance.edit', [
             'maintenanceRecode' => $maintenanceRecode,
+            'isAutoCheck' => $isAutoCheck,
             'categories' => $categories,
         ]);
     }

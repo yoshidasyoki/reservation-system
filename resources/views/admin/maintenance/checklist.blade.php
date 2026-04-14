@@ -83,9 +83,9 @@
 
                     <span class="text-gray-600">
                         @if ($regularCheck['isInitUse'])
-                            （初回使用日は、{{ date('Y年m月d日', strtotime($regularCheck['checkDate'])) }}）
+                            （初回使用日は、{{ $regularCheck['checkDate']->format('Y年m月d日') }}）
                         @else
-                            （前回実施日は、{{ date('Y年m月d日', strtotime($regularCheck['checkDate'])) }}）
+                            （前回実施日は、{{ $regularCheck['checkDate']->format('Y年m月d日') }}）
                         @endif
                     </span>
                 </div>

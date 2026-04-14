@@ -10,7 +10,7 @@
 
             <div class="flex items-center gap-4">
                 <span class="text-gray-600 w-20">実施日時</span>
-                <span class="text-lg">{{ substr($maintenanceRecode->maintenance_date, 0, 10) }}</span>
+                <span class="text-lg">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
             </div>
 
             <div class="flex items-center gap-4">

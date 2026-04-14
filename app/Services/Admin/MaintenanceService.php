@@ -11,6 +11,7 @@ use Carbon\Carbon;
 class MaintenanceService
 {
     private const NOZZLE_REPLACE_CATEGORY_ID = 1;
+    private const REGULAR_CHECK_CATEGORY_ID = 2;
 
     private const NOTICE_NEAR_REPLACE_HOURS = 950;
     private const LIMIT_REPLACE_HOURS = 1000;
@@ -19,20 +20,21 @@ class MaintenanceService
 
     public function judgeRegularCheck(): array
     {
-        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', 2)
-            ->orderBy('updated_at', 'desc')
+        $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', self::REGULAR_CHECK_CATEGORY_ID)
+            ->orderBy('maintenance_date', 'desc')
             ->first();
 
         $maintenance = [];
         if ($lastMaintenance) {
             // 前回点検からの経過期間を算出
-            $span = Carbon::parse($lastMaintenance['day'])->diffInDays(now());
+            $regularCheckDate = $lastMaintenance->maintenance_date;
+            $span = $regularCheckDate->diffInDays(now());
             $maintenance['status'] =  match (true) {
                 $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
                 $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
                 $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
             };
-            $maintenance['checkDate'] = $lastMaintenance->created_at;
+            $maintenance['checkDate'] = $regularCheckDate;
             $maintenance['isInitUse'] = false;
         } else {
             // まだ一度も点検を実施していない場合は初回使用からの経過期間を算出（新品の機械を購入したときを想定）
@@ -40,7 +42,7 @@ class MaintenanceService
                 ->orderBy('start', 'asc')
                 ->first()
                 ->start;
-            $span = Carbon::parse($maintenance['checkDate'])->diffInDays(now());
+            $span = $maintenance['checkDate']->diffInDays(now());
             $maintenance['status'] =  match (true) {
                 $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
                 $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
@@ -95,7 +97,7 @@ class MaintenanceService
         $maintenanceRecode = new MaintenanceRecode();
         $setData = [
             'user_id' => $userId,
-            'maintenance_category_id' => 1,
+            'maintenance_category_id' => self::NOZZLE_REPLACE_CATEGORY_ID,
             'title' => 'ノズル交換',
             'maintenance_date' => Carbon::now(),
         ];
@@ -108,7 +110,7 @@ class MaintenanceService
         $maintenanceRecode = new MaintenanceRecode();
         $setData = [
             'user_id' => $userId,
-            'maintenance_category_id' => 2,
+            'maintenance_category_id' => self::REGULAR_CHECK_CATEGORY_ID,
             'title' => '1ヶ月定期点検',
             'maintenance_date' => Carbon::now(),
         ];

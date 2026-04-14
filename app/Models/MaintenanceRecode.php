@@ -17,6 +17,13 @@ class MaintenanceRecode extends Model
         'maintenance_date',
     ];
 
+    protected function casts(): array
+    {
+        return [
+            'maintenance_date' => 'datetime',
+        ];
+    }
+
     public function user()
     {
         return $this->belongsTo(User::class);
