@@ -2,15 +2,17 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\FormErrorMsgException;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
+
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
 use App\Services\LoginService;
+
 use Exception;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
+use App\Exceptions\FormErrorMsgException;
 
 class LoginController extends Controller
 {

@@ -2,15 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Exceptions\OverlapReservationException;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
+
 use App\Http\Requests\ReservationRequests\ReservationRequest;
 use App\Http\Requests\ReservationRequests\FetchRequest;
 
 use App\Services\ReservationService;
 use App\Models\Reservation;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
+use App\Exceptions\OverlapReservationException;
 use Exception;
 
 class ReservationController extends Controller
@@ -94,7 +95,9 @@ class ReservationController extends Controller
             $this->reservationService->update($form, $id);
             return to_route('reservation.index')->with('success', '変更が完了しました');
         } catch (Exception) {
-            return back()->with('failure', '処理に失敗しました')->withInput();
+            return back()
+                ->with('failure', '処理に失敗しました')
+                ->withInput();
         }
     }
 
@@ -106,7 +109,11 @@ class ReservationController extends Controller
         $reservation = Reservation::findOrfail($id);
         $this->authorize('delete', $reservation);
 
-        $reservation->delete();
-        return to_route('reservation.index')->with('success', '取消が完了しました');
+        try {
+            $reservation->delete();
+            return to_route('reservation.index')->with('success', '取消が完了しました');
+        } catch (Exception) {
+            return back()->with('failure', '処理に失敗しました');
+        }
     }
 }

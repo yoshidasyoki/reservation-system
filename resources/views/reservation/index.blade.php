@@ -7,55 +7,55 @@
 @section('content-title', '予約履歴')
 
 @section('content')
-    <div class="flex flex-wrap justify-center items-center h-full">
+    <div class="flex flex-col justify-center items-center h-full">
         @if (count($reservations) > 0)
-            <table class="text-center">
-                <tr>
-                    <th class="w-32 py-4">承認ステータス</th>
-                    <th class="w-36 py-4">利用開始日時</th>
-                    <th class="w-36 py-4">利用終了日時</th>
-                    <th class="w-48 py-4">タイトル</th>
-                    <th class="w-48 py-4">操作</th>
-                </tr>
+            <div class="text-center w-9/10 xl:4/5">
+                <header class="flex justify-center items-center">
+                    <p class="flex-1 px-2 py-4">承認ステータス</p>
+                    <p class="flex-1 px-2 py-4">
+                        <x-sort sort="start" label="利用開始日時"></x-sort>
+                    </p>
+                    <p class="flex-1 px-2 py-4">
+                        <x-sort sort="end" label="利用終了日時"></x-sort>
+                    </p>
+                    <p class="flex-1 xl:flex-2 px-2 py-4 text-left">タイトル</p>
+                </header>
 
                 @foreach ($reservations as $reservation)
-                    <tr>
-                        <td>
-                            <x-status-card status="{{ $reservation->status }}"></x-status-card>
-                        </td>
-                        <td class="py-1.5">{{ substr($reservation->start, 0, -3) }}</td>
-                        <td class="py-1.5">{{ substr($reservation->end, 0, -3) }}</td>
-                        <td class="py-1.5 pl-5 flex justify-start">{{ $reservation->title }}</td>
-                        <td>
-                            <a href="{{ route('reservation.edit', ['reservation' => $reservation->id]) }}"
-                                class="bg-gray-300 rounded px-3">変更</a>
-                            <form action="{{ route('reservation.destroy', ['reservation' => $reservation->id]) }}"
-                                method="POST" class="inline js-cancel-confirm">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class=" bg-gray-300 rounded px-3 cursor-pointer">取消</button>
-                            </form>
-                        </td>
-                    </tr>
+                    <a href="{{ route('reservation.edit', $reservation->id) }}">
+                        <div @class([
+                            'flex',
+                            'w-full',
+                            'my-1',
+                            'rounded',
+                            'cursor-pointer',
+                            'hover:bg-gray-300',
+                        ])>
+                            <span class="flex-1 px-2 py-1 flex justify-center items-center">
+                                <x-status-card status="{{ $reservation->status }}"></x-status-card>
+                            </span>
+                            <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->start->format('Y-m-d H:i') }}</span>
+                            <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->end->format('Y-m-d H:i') }}</span>
+                            <span class="flex-1 xl:flex-2 py-1.5 truncate text-left">{{ $reservation->title }}</span>
+                        </div>
+                    </a>
                 @endforeach
 
-                @for ($i = count($reservations); $i < 10; $i++)
-                    <tr>
-                        <td class="my-1">
-                            <p class="py-0.5">&nbsp;</p>
-                        </td>
-                        <td class="py-1.5">&nbsp;</td>
-                        <td class="py-1.5">&nbsp;</td>
-                        <td class="py-1.5">&nbsp;</td>
-                    </tr>
+                {{-- 件数がページネーション数に満たない場合は空行を入れてレイアウト調整 --}}
+                @for ($row = count($reservations); $row < $reservations->perPage(); $row++)
+                    <div class="flex w-full my-1">
+                        <span class="py-1.5">&nbsp;</span>
+                    </div>
                 @endfor
-            </table>
+            </div>
 
-            <div class="mb-8">
+            <div class="m-8">
                 {{ $reservations->links() }}
             </div>
         @else
             <p class="text-xl text-gray-600">現在予約はありません</p>
         @endif
+
+    </div>
     </div>
 @endsection

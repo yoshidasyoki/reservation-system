@@ -25,8 +25,8 @@
                     @endif
 
                     <div>
-                        <p class="text-gray-500">現在のメールアドレス：</p>
-                        <p>{{ $user->email }}</p>
+                        <p class="text-gray-500 mb-2">現在のメールアドレス：</p>
+                        <p class="disabled-form">{{ $user->email }}</p>
                     </div>
                     <div>
                         <label for="email" class="block text-gray-500 mb-2">新しいメールアドレス：</label>

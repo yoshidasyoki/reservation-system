@@ -4,14 +4,16 @@ namespace App\Http\Controllers;
 
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Http\Request;
+
 use App\Http\Requests\UserRequests\CreateRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
-use App\Exceptions\FormErrorMsgException;
+use App\Models\User;
+use App\Services\UserService;
+
 use Exception;
 use UnhandledMatchError;
-use App\Services\UserService;
-use App\Models\User;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use App\Exceptions\FormErrorMsgException;
 
 class UserController extends Controller
 {

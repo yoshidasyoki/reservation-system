@@ -35,7 +35,7 @@ Route::patch('/login/reissue', [LoginController::class, 'reset'])->name('login.r
 // ユーザ関連の操作
 Route::resource('user', UserController::class)->only(['create', 'store'])
     ->middleware('guest');
-Route::resource('user', UserController::class)->only(['show', 'edit', 'update'])
+Route::resource('user', UserController::class)->only(['show', 'edit', 'update', 'destroy'])
     ->middleware('auth');
 
 // 予約操作
