@@ -13,12 +13,13 @@
                 <header class="flex justify-center items-center">
                     <p class="flex-1 px-2 py-4">承認ステータス</p>
                     <p class="flex-1 px-2 py-4">
-                        <x-sort sort="start" label="利用開始日時"></x-sort>
+                        <x-sort sort="start" label="利用開始日時" routeName="reservation.index"></x-sort>
                     </p>
                     <p class="flex-1 px-2 py-4">
-                        <x-sort sort="end" label="利用終了日時"></x-sort>
+                        <x-sort sort="end" label="利用終了日時" routeName="reservation.index"></x-sort>
                     </p>
                     <p class="flex-1 xl:flex-2 px-2 py-4 text-left">タイトル</p>
+                    <p class="w-16">削除</p>
                 </header>
 
                 @foreach ($reservations as $reservation)
@@ -31,12 +32,24 @@
                             'cursor-pointer',
                             'hover:bg-gray-300',
                         ])>
+
                             <span class="flex-1 px-2 py-1 flex justify-center items-center">
                                 <x-status-card status="{{ $reservation->status }}"></x-status-card>
                             </span>
                             <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->start->format('Y-m-d H:i') }}</span>
                             <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->end->format('Y-m-d H:i') }}</span>
                             <span class="flex-1 xl:flex-2 py-1.5 truncate text-left">{{ $reservation->title }}</span>
+                            <span class="w-16 flex justify-center items-center">
+                                <form action="{{ route('reservation.destroy', $reservation->id) }}" method="POST" class="js-cancel-confirm">
+                                    @csrf
+                                    @method('DELETE')
+                                    <button type="submit">
+                                            <i class="fa-regular fa-trash-can"></i>
+                                        </button>
+                                    </form>
+                                </i>
+                            </span>
+
                         </div>
                     </a>
                 @endforeach

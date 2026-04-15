@@ -30,11 +30,11 @@ class ReservationController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $userId = Auth::id();
         return view('reservation.index', [
-            'reservations' => $this->reservationService->findReservationsByUser($userId)
+            'reservations' => $this->reservationService->findReservationsByUser($userId, $request->input('sort'), $request->input('order')),
         ]);
     }
 
@@ -94,10 +94,10 @@ class ReservationController extends Controller
         try {
             $this->reservationService->update($form, $id);
             return to_route('reservation.index')->with('success', '変更が完了しました');
+        } catch (OverlapReservationException) {
+            return back()->with('failure', '既に予約が入っています')->withInput();
         } catch (Exception) {
-            return back()
-                ->with('failure', '処理に失敗しました')
-                ->withInput();
+            return back()->with('failure', '処理に失敗しました')->withInput();
         }
     }
 

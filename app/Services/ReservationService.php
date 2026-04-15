@@ -24,12 +24,20 @@ class ReservationService
     }
 
     // ---- ログインユーザの予約を一覧取得する処理（ReservationControllerの「index」に該当） ----
-    public function findReservationsByUser(string $userId): LengthAwarePaginator
+    public function findReservationsByUser(string $userId, ?string $sort = '', ?string $order): LengthAwarePaginator
     {
-        return Reservation::where('user_id', $userId)
-            ->where('end', '>=', now()->format('Y-m-d H:i'))
-            ->orderBy('start', 'desc')
-            ->paginate(10);
+        $reservations = Reservation::where('user_id', $userId)
+            ->where('end', '>=', now());
+
+        if (is_null($order)) {
+            $order = 'asc';
+        }
+
+        if ($sort) {
+            $reservations = $reservations->orderBy($sort, $order);
+        }
+
+        return $reservations->paginate(10);
     }
 
     // ---- 予約の新規追加処理（ReservationControllerの「store」に該当） ----

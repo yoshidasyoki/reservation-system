@@ -67,29 +67,36 @@
                     @endif
                 </div>
 
-                <div>
-                    <p class="block text-gray-600">稼働時間</p>
-                    <p class="text-sm text-gray-500 mb-2">
-                        ※ 3Dモデルの推定造形時間を入力してください<br>
-                        ※ 1時間に満たない場合は「0時間●分」という形で入力ください
-                    </p>
+                @if ($reservation->is_maintenance)
+                    <input type="checkbox" name="is_maintenance" value="1" checked hidden>
+                    <input type="number" name="run_time_hour" value="0" hidden>
+                    <input type="number" name="run_time_minute" value="0" hidden>
+                @else
+                    <div>
+                        <p class="block text-gray-600">稼働時間</p>
+                        <p class="text-sm text-gray-500 mb-2">
+                            ※ 3Dモデルの推定造形時間を入力してください<br>
+                            ※ 1時間に満たない場合は「0時間●分」という形で入力ください
+                        </p>
 
-                    <input type="number" name="run_time_hour" min="0"
-                        value="{{ old('run_time_hour', $runTime['hour']) }}"
-                        class="text-center input-form w-16 spin_erase">
-                    <span class="px-2">時間</span>
-                    <input type="number" name="run_time_minute" min="0" max="59"
-                        value="{{ old('run_time_minute', $runTime['minute']) }}"
-                        class="text-center input-form w-16 spin_erase">
-                    <span class="px-2">分</span>
+                        <input type="number" name="run_time_hour" min="0"
+                            value="{{ old('run_time_hour', $runTime['hour']) }}"
+                            class="text-center input-form w-16 spin_erase">
+                        <span class="px-2">時間</span>
+                        <input type="number" name="run_time_minute" min="0" max="59"
+                            value="{{ old('run_time_minute', $runTime['minute']) }}"
+                            class="text-center input-form w-16 spin_erase">
+                        <span class="px-2">分</span>
 
-                    @if ($errors->has('run_time_hour'))
-                        <p class="val-error">※ {{ $errors->first('run_time_hour') }}</p>
-                    @elseif ($errors->has('run_time_minute'))
-                        <p class="val-error">※ {{ $errors->first('run_time_minute') }}</p>
-                    @endif
+                        @if ($errors->has('run_time_hour'))
+                            <p class="val-error">※ {{ $errors->first('run_time_hour') }}</p>
+                        @elseif ($errors->has('run_time_minute'))
+                            <p class="val-error">※ {{ $errors->first('run_time_minute') }}</p>
+                        @endif
 
-                </div>
+                    </div>
+                @endif
+
 
                 <div>
                     <label for="comment" class="block text-gray-600 mb-1">備考欄</label>

@@ -11,10 +11,10 @@
                 <header class="flex justify-center items-center">
                     <p class="flex-1 px-2 py-4">承認ステータス</p>
                     <p class="flex-1 px-2 py-4">
-                        <x-sort sort="start" label="利用開始日時"></x-sort>
+                        <x-sort sort="start" label="利用開始日時" routeName="admin.reservation.index"></x-sort>
                     </p>
                     <p class="flex-1 px-2 py-4">
-                        <x-sort sort="end" label="利用終了日時"></x-sort>
+                        <x-sort sort="end" label="利用終了日時" routeName="admin.reservation.index"></x-sort>
                     </p>
                     <p class="flex-1 px-2 py-4">タイトル</p>
                     <p class="flex-1 px-2">予約者</p>

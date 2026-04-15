@@ -11,14 +11,16 @@ class Sort extends Component
     public string $sort;
     public string $order;
     public string $label;
+    public string $routeName;
     public array $queryParams = [];
 
     /**
      * Create a new component instance.
      */
-    public function __construct(string $label, string $sort) {
+    public function __construct(string $label, string $sort, string $routeName) {
         $this->sort = $sort;
         $this->label = $label;
+        $this->routeName = $routeName;
 
         $currentOrder = request()->query('order');
         $order = match($currentOrder) {
