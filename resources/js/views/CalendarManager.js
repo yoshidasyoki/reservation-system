@@ -65,31 +65,31 @@ export class CalendarManager {
         const end = new Date(info.endStr).toISOString();
 
         const response = await fetch(`/reservation/fetch?start=${start}&end=${end}`);
-        const rsvsJson = await response.json();
+        const reservationsJson = await response.json();
 
-        const result = rsvsJson
-        .map(rsvJson => {
-          let className = '';
+        const result = reservationsJson
+          .map(reservationJson => {
+            let className = '';
 
-          switch (rsvJson.status) {
-            case 'pending':
-              className = 'event-pending';
-              break;
-            case 'approved':
-              className = 'event-approved';
-              break;
-          }
+            switch (reservationJson.status) {
+              case 'pending':
+                className = 'event-pending';
+                break;
+              case 'approved':
+                className = 'event-approved';
+                break;
+            }
 
-          const startTime = rsvJson.start.substring(11, 13);
-          const endTime = rsvJson.end.substring(11, 13);
+            const startTime = this.#convertToJst(reservationJson.start);
+            const endTime = this.#convertToJst(reservationJson.end);
 
-          return {
-            title: `${startTime}-${endTime}時 ${rsvJson.title}`,
-            start: rsvJson.start,
-            end: rsvJson.end,
-            classNames: [className]
-          }
-        });
+            return {
+              title: `${startTime.getHours()}-${endTime.getHours()}時 ${reservationJson.title}`,
+              start: this.#formatDate(startTime),
+              end: this.#formatDate(endTime),
+              classNames: [className]
+            }
+          });
 
         successCallback(result);
       },
@@ -107,5 +107,21 @@ export class CalendarManager {
       classNames: ['holiday']
     }));
     return holidays;
+  }
+
+  #convertToJst(isoUtcDateString) {
+    const isoUtcDate = new Date(isoUtcDateString);
+    const jst = isoUtcDate.toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' });
+    return new Date(jst);
+  }
+
+  #formatDate(date) {
+    const yyyy = date.getFullYear();
+    const mm = String(date.getMonth() + 1).padStart(2, '0');
+    const dd = String(date.getDate()).padStart(2, '0');
+    const hh = String(date.getHours()).padStart(2, '0');
+    const ii = String(date.getMinutes()).padStart(2, '0');
+
+    return `${yyyy}-${mm}-${dd} ${hh}:${ii}`;
   }
 }

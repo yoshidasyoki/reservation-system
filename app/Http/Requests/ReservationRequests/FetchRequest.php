@@ -17,7 +17,6 @@ class FetchRequest extends FormRequest
         return true;
     }
 
-    // ToDo: 時刻型の変換処理はヘルパーメソッドを用いて記載すべき？
     protected function prepareForValidation()
     {
         $start = $this->query('start') ?? null;
@@ -42,11 +41,9 @@ class FetchRequest extends FormRequest
         ];
     }
 
-    private function toDatabasTime(?string $strIso8601): ?string
+    private function toDatabasTime(string $strIso8601): Carbon
     {
-        if (is_null($strIso8601)) return null;
         return Carbon::parse($strIso8601)
-            ->setTimezone('Asia/Tokyo')
-            ->format('Y-m-d H:i');
+            ->setTimezone('Asia/Tokyo');
     }
 }

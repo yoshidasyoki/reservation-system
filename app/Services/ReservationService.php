@@ -68,7 +68,6 @@ class ReservationService
             ],
         ];
     }
-
     public function update(array $form, int $reservationId): void
     {
         $form['status'] = $this->setStatus($form['start'], $form['end']);
@@ -86,7 +85,6 @@ class ReservationService
     }
 
 
-
     // ---- これ以降は共通使用のメソッドを記載 ----
     // 予約に対して「自動承認 or 承認制」のどちらを適応させるかを判定
     private function setStatus(string $formStart, string $formEnd): string
@@ -100,6 +98,11 @@ class ReservationService
 
         // 設定が自動承認であるかを判定
         if ($setting->is_auto_approval === true) {
+            $isAutoApproval = true;
+        }
+
+        // 管理者による予約は予約可能であれば自動で承認済扱いとする
+        if (Auth::user()->role === 'master') {
             $isAutoApproval = true;
         }
 

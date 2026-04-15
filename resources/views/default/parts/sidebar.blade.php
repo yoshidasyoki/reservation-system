@@ -8,27 +8,45 @@
         <p class="text-xs text-gray-400 mb-2">メニュー</p>
 
         @if (Auth::check())
-            <a href="{{ route('home') }}"
-            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('home')
+            <a href="{{ route('home') }}" @class([
+                'block',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('home'),
             ])>
                 トップ
             </a>
-            <a href="{{ route('user.show', ['user' => Auth::id()]) }}"
-            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('user.show')
+            <a href="{{ route('user.show', ['user' => Auth::id()]) }}" @class([
+                'block',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('user.show'),
             ])>
                 アカウント
             </a>
-            <a href="{{ route('reservation.create') }}"
-            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('reservation.create')
+            <a href="{{ route('reservation.create') }}" @class([
+                'block',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs('reservation.create'),
             ])>
                 予約追加
             </a>
-            <a href="{{ route('reservation.index')}}"
-            @class(['block', 'px-3', 'py-2', 'rounded', 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('reservation.index', 'reservation.edit')
+            <a href="{{ route('reservation.index') }}" @class([
+                'block',
+                'px-3',
+                'py-2',
+                'rounded',
+                'hover:bg-gray-700',
+                'underline underline-offset-4' => request()->routeIs(
+                    'reservation.index',
+                    'reservation.edit'),
             ])>
                 履歴
             </a>
@@ -39,8 +57,8 @@
             <a href="{{ route('login') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
                 ログイン
             </a>
-            <a href="{{ route('user.create') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
-                新規登録
+            <a href="{{ route('reservation.create') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                予約追加
             </a>
         @endif
     </nav>
@@ -48,9 +66,11 @@
     @if (Auth::check())
         <div class="p-8 border-t border-gray-700 space-y-1">
 
-            <a href="{{ route('admin.home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
-                管理者はこちら
-            </a>
+            @if (Auth::user()->role === 'master')
+                <a href="{{ route('admin.home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
+                    管理者はこちら
+                </a>
+            @endif
             <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
                 ログアウト
             </a>

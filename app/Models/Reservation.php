@@ -15,6 +15,7 @@ class Reservation extends Model
         'title',
         'start',
         'end',
+        'is_maintenance',
         'run_time',
         'comment',
     ];

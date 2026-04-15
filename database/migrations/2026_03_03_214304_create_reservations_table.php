@@ -17,6 +17,7 @@ return new class extends Migration
             $table->string('title', 30);
             $table->timestamp('start');
             $table->timestamp('end');
+            $table->boolean('is_maintenance')->default(false);
             $table->unsignedInteger('run_time');
             $table->text('comment')->nullable();
             $table->string('status');

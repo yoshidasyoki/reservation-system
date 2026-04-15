@@ -33,9 +33,17 @@ class ReservationRequest extends FormRequest
         $this->merge([
             'start' => $start,
             'end' => $end,
+            'is_maintenance' => $this->boolean('is_maintenance'),
             'run_time_hour' => $this->input('run_time_hour') ?? null,
             'run_time_minute' => $this->input('run_time_minute') ?? null,
         ]);
+
+        if ($this->boolean('is_maintenance')) {
+            $this->merge([
+                'run_time_hour' => 0,
+                'run_time_minute' => 0,
+            ]);
+        }
     }
 
     /**
@@ -53,6 +61,7 @@ class ReservationRequest extends FormRequest
                 Rule::date()->after('start'),
                 Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))
             ],
+            'is_maintenance' => ['boolean'],
             'run_time_hour' => ['required', 'integer', 'gte:0'],
             'run_time_minute' => ['required', 'integer', 'gte:0', 'lte:59'],
             'comment' => ['max:250'],
@@ -80,6 +89,7 @@ class ReservationRequest extends FormRequest
             'end.after_or_equal' => '現在時刻より過去の予約はできません',
             'end.required' => '予約終了時刻は必須です',
             'end.after' => '開始日時以降の値を入力してください',
+            'is_maintenance.boolean' => '入力値が不正です',
             'run_time_hour.required' => '稼働時間は必須です',
             'run_time_hour.integer' => '入力値を確認ください',
             'run_time_hour.gte' => '入力値を確認ください',

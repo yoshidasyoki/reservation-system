@@ -11,7 +11,6 @@
         crossorigin="anonymous" referrerpolicy="no-referrer" />
     @vite('resources/css/app.css')
     @vite('resources/js/app.js')
-    @vite('resources/js/calendar.js')
     <title>@yield('title')</title>
 </head>
 
