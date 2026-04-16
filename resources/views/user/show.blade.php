@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.sidebar')
+    <x-sidebars.user-sidebar></x-sidebars.user-sidebar>
 @endsection
 
 @section('title', 'アカウント情報')

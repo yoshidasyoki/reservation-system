@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.admin-sidebar')
+    <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
 @section('content-title', '予約管理ページ')
@@ -8,8 +8,8 @@
     <div class="flex flex-col justify-center items-center h-full">
         @if (count($reservations) > 0)
             <div class="text-center w-full px-2 lg:px-4 xl:w-4/5 xl:px-0">
-                <header class="flex justify-center items-center">
-                    <p class="flex-1 px-2 py-4">承認ステータス</p>
+                <header class="flex items-center text-left">
+                    <p class="flex-1 px-2 py-4 text-center">承認ステータス</p>
                     <p class="flex-1 px-2 py-4">
                         <x-sort sort="start" label="利用開始日時" routeName="admin.reservation.index"></x-sort>
                     </p>
@@ -27,6 +27,7 @@
                             'w-full',
                             'my-1',
                             'rounded',
+                            'text-left',
                             'cursor-pointer',
                             'hover:bg-gray-300',
                             'bg-amber-100' => $reservation->status === 'pending',

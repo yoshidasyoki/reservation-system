@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.admin-sidebar')
+    <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
 @section('content-title', 'ユーザ管理')
@@ -42,9 +42,9 @@
                                             @if ($user->role === 'master')
                                                 <i class="fa-regular fa-square-check"></i>
                                             @else
-                                                <i class="fa-regular fa-square"></i>
+                                                <i class="fa-regular fa-square text-gray-400"></i>
                                             @endif
-                                            <span>管理者</span>
+                                            <span @class(['text-gray-400' => $user->role === 'user'])>管理者</span>
                                         </div>
                                     </div>
                                 </span>

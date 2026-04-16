@@ -7,7 +7,7 @@
     <nav class="flex-1 p-8 space-y-1">
         <p class="text-xs text-gray-400 mb-2">メニュー</p>
 
-        @if (Auth::check())
+        @if ($isLoggedIn)
             <a href="{{ route('home') }}" @class([
                 'block',
                 'px-3',
@@ -63,12 +63,15 @@
         @endif
     </nav>
 
-    @if (Auth::check())
+    @if ($isLoggedIn)
         <div class="p-8 border-t border-gray-700 space-y-1">
 
-            @if (Auth::user()->role === 'master')
-                <a href="{{ route('admin.home') }}" class="block px-3 py-2 rounded hover:bg-gray-700">
-                    管理者はこちら
+            @if ($isAdmin)
+                <a href="{{ route('admin.home') }}" class="flex items-center px-3 py-2 rounded hover:bg-gray-700">
+                    <span>管理者はこちら</span>
+                    @if ($hasAdminNotification)
+                        <i class="fa-solid fa-circle-exclamation text-amber-400 px-2"></i>
+                    @endif
                 </a>
             @endif
             <a href="{{ route('logout') }}" class="block px-3 py-2 rounded hover:bg-gray-700">

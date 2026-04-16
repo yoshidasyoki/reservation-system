@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.admin-sidebar')
+    <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
 @section('content-title', 'メンテナンス（履歴）')
@@ -8,9 +8,9 @@
     <div class="flex flex-col justify-center items-center h-full">
         @if (count($maintenanceRecodes) > 0)
             <div class="w-7/8 lg:px-0 xl:w-4/5">
-                <header class="flex text-center">
-                    <p class="w-32 py-4">実施日</p>
-                    <p class="flex-2 py-4">タイトル</p>
+                <header class="flex text-left">
+                    <p class="w-32 py-4 text-center">実施日</p>
+                    <p class="flex-2 py-4 text-left">タイトル</p>
                     <p class="flex-2 py-4">分類</p>
                     <p class="flex-2 py-4">実施者</p>
                     <p class="flex-1 py-4 text-center">操作</p>
@@ -22,15 +22,15 @@
                             'flex',
                             'w-full',
                             'py-0.5',
-                            'text-center',
+                            'text-left',
                             'rounded',
                             'hover:bg-gray-300',
                             'bg-stone-200' => $row % 2 === 0,
                         ])>
-                            <span class="w-32 py-1.5 truncate">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
-                            <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->title }}</span>
+                            <span class="w-32 py-1.5 text-center truncate">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
+                            <span class="flex-2 py-1.5 truncate text-left">{{ $maintenanceRecode->title }}</span>
                             <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->maintenanceCategory->name }}</span>
-                            <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->user->name }}</span>
+                            <span class="flex-2 py-1.5 text-left truncate">{{ $maintenanceRecode->user->name }}</span>
                             <span class="flex-1 py-1.5 truncate flex justify-center items-center gap-3">
 
                                 <form action="{{ route('admin.maintenance.edit', $maintenanceRecode->id) }}">

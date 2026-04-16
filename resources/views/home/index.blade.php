@@ -1,8 +1,9 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.sidebar')
+    <x-sidebars.user-sidebar></x-sidebars.user-sidebar>
 @endsection
 
+@section('title', 'トップページ')
 @section('content-title', 'トップページ')
 
 @section('content')

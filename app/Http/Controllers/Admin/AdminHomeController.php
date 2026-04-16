@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 
+use App\Services\Admin\AdminHomeService;
 use App\Services\Admin\MaintenanceService;
 use App\Models\Reservation;
 
@@ -16,15 +17,13 @@ class AdminHomeController extends Controller
     private const NOTICE_NEAR_REGULAR_CHECK_DAYS = 25;
     private const LIMIT_REGULAR_CHECK_DAYS = 30;
 
-    public function __construct(private MaintenanceService $maintenanceService) {}
+    public function __construct(
+        private AdminHomeService $adminHomeService,
+        private MaintenanceService $maintenanceService
+    ) {}
     public function index()
     {
-        $pendingReservations = Reservation::where('status', 'pending')
-            ->with('user')
-            ->where('end', '>', now())
-            ->orderBy('updated_at', 'desc')
-            ->paginate(3);
-
+        $pendingReservations = $this->adminHomeService->findPendingReservations();
         $nozzleReplace = $this->maintenanceService->judgeNozzleReplace();
         $regularCheck = $this->maintenanceService->judgeRegularCheck();
 

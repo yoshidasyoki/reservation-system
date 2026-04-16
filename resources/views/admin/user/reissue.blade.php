@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.admin-sidebar')
+    <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
 @section('content-title', 'パスワード再発行')

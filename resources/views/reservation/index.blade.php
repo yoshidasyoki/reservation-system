@@ -1,6 +1,6 @@
 @extends('default.layouts.page')
 @section('sidebar')
-    @include('default.parts.sidebar')
+    <x-sidebars.user-sidebar></x-sidebars.user-sidebar>
 @endsection
 
 @section('title', '予約履歴')
@@ -10,8 +10,8 @@
     <div class="flex flex-col justify-center items-center h-full">
         @if (count($reservations) > 0)
             <div class="text-center w-9/10 xl:4/5">
-                <header class="flex justify-center items-center">
-                    <p class="flex-1 px-2 py-4">承認ステータス</p>
+                <header class="flex justify-center items-center text-left">
+                    <p class="flex-1 px-2 py-4 text-center">承認ステータス</p>
                     <p class="flex-1 px-2 py-4">
                         <x-sort sort="start" label="利用開始日時" routeName="reservation.index"></x-sort>
                     </p>
@@ -19,7 +19,7 @@
                         <x-sort sort="end" label="利用終了日時" routeName="reservation.index"></x-sort>
                     </p>
                     <p class="flex-1 xl:flex-2 px-2 py-4 text-left">タイトル</p>
-                    <p class="w-16">削除</p>
+                    <p class="w-16 text-center">削除</p>
                 </header>
 
                 @foreach ($reservations as $reservation)
@@ -29,11 +29,12 @@
                             'w-full',
                             'my-1',
                             'rounded',
+                            'text-left',
                             'cursor-pointer',
                             'hover:bg-gray-300',
                         ])>
 
-                            <span class="flex-1 px-2 py-1 flex justify-center items-center">
+                            <span class="flex-1 px-2 py-1 flex justify-center items-center text-center">
                                 <x-status-card status="{{ $reservation->status }}"></x-status-card>
                             </span>
                             <span class="flex-1 px-2 py-1.5 truncate">{{ $reservation->start->format('Y-m-d H:i') }}</span>

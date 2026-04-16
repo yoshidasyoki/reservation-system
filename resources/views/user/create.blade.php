@@ -1,6 +1,6 @@
 @extends('default.layouts.card')
 @section('sidebar')
-    @include('default.parts.sidebar')
+    <x-sidebars.user-sidebar></x-sidebars.user-sidebar>
 @endsection
 
 @section('title', '新規ユーザ登録')
