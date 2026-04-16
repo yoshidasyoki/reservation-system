@@ -4,6 +4,7 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', 'メンテナンスページ')
 @section('content-title', 'メンテナンス（チェックリスト）')
 
 @section('content')

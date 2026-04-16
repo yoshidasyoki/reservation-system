@@ -3,7 +3,9 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', 'ユーザ権限設定')
 @section('content-title', 'ユーザ操作')
+
 @section('content')
     <div class="flex flex-col items-center my-15">
         <form action="{{ route('admin.user.update', ['user' => $user->id, 'resource' => 'admin-role']) }}"

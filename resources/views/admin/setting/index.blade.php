@@ -3,6 +3,7 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', '設定')
 @section('content-title', '設定')
 @section('content')
     <div class="flex justify-center">

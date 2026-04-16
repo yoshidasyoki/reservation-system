@@ -3,7 +3,9 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
-@section('content-title', 'トップページ')
+@section('title', '管理者トップページ')
+@section('content-title', '管理者トップページ')
+
 @section('content')
     <div class="flex justify-center">
         <div class="w-4/5 xl:w-2/3 mt-12">

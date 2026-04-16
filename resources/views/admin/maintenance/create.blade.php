@@ -3,7 +3,9 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', 'メンテナンス登録')
 @section('content-title', 'メンテナンス（登録画面）')
+
 @section('content')
     <div class="flex flex-col items-center my-15">
         <form action="{{ route('admin.maintenance.store') }}" class="text-md block w-1/2 space-y-4"

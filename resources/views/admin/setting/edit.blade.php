@@ -3,7 +3,9 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', '設定変更')
 @section('content-title', '設定')
+
 @section('content')
     <div class="flex justify-center">
         <form action="{{ route('admin.setting.update', $setting->id) }}" class="w-3/5 py-12 text-gray-600 space-y-8"

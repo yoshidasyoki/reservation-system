@@ -3,6 +3,7 @@
     <x-sidebars.admin-sidebar></x-sidebars.admin-sidebar>
 @endsection
 
+@section('title', 'メンテナンスページ')
 @section('content-title', 'メンテナンス（履歴）')
 @section('content')
     <div class="flex flex-col justify-center items-center h-full">
