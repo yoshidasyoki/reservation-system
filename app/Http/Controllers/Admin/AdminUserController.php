@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\UpdateUserRoleRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Services\Admin\AdminUserService;
 use App\Models\User;
@@ -54,18 +55,24 @@ class AdminUserController extends Controller
     public function edit(string $id)
     {
         $user = User::findOrFail($id);
+        $this->authorize('adminUpdate', $user);
+
         return view('admin.user.edit', ['user' => $user]);
     }
 
     /**
      * Update the specified resource in storage.
      */
-    public function update(UpdateRequest $request, string $id)
+    public function update(UpdateUserRoleRequest $request, string $id)
     {
         $form = $request->validated();
 
+        // 管理人(adminアカウントは除く)が0人にならないように自分の権限は操作不能に制御
+        $user = User::findOrfail($id);
+        $this->authorize('adminUpdate', $user);
+
         try {
-            $this->adminUserService->updateRole($id, $form);
+            $this->adminUserService->updateRole($user, $form);
             return to_route('admin.user.index')
                 ->with('success', '更新が完了しました。');
         } catch (FormErrorMsgException $e) {
@@ -84,12 +91,12 @@ class AdminUserController extends Controller
         //
     }
 
-    public function reissue(string $id)
+    public function reset(string $id)
     {
         $user = User::findOrFail($id);
-        $tempPass = $this->adminUserService->generateTempPass($user);
+        $tempPass = $this->adminUserService->createTempPass($user);
 
-        return view('admin.user.reissue', [
+        return view('admin.user.reset', [
             'user' => $user,
             'tempPass' => $tempPass,
         ]);

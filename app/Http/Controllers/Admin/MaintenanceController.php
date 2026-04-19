@@ -126,7 +126,8 @@ class MaintenanceController extends Controller
             $maintenanceRecode->update($form);
             return to_route('admin.maintenance.index')
                 ->with('success', '記録を更新しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            dd($e->getMessage());
             return to_route('admin.maintenance.edit', ['maintenance' => $id])
                 ->with('failure', '処理に失敗しました')
                 ->withInput();

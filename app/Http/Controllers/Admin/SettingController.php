@@ -31,7 +31,8 @@ class SettingController extends Controller
             $this->settingService->setApprovalSetting($form, $id);
             return to_route('admin.setting.index')
                 ->with('success', '変更が完了しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            dd($e->getMessage());
             return to_route('admin.setting.edit')
                 ->with('failure', '処理に失敗しました');
         }

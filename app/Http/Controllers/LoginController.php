@@ -37,7 +37,7 @@ class LoginController extends Controller
                 ->with('success', 'ログインに成功しました');
         }
 
-        return back()->withErrors([
+        return redirect()->route('login')->withErrors([
             'login' => 'メールアドレスまたはパスワードに誤りがあります'
         ])->withInput();
     }
@@ -51,12 +51,12 @@ class LoginController extends Controller
         return to_route('home')->with('success', 'ログアウトしました');
     }
 
-    public function reissue()
+    public function reset()
     {
-        return view('login.reissue');
+        return view('login.reset');
     }
 
-    public function reset(UpdateRequest $request)
+    public function regenerate(UpdateRequest $request)
     {
         $form = $request->validated();
 
@@ -79,9 +79,9 @@ class LoginController extends Controller
             return to_route('login')->with('success', '再設定が完了しました');
 
         } catch(FormErrorMsgException $e) {
-            return to_route('login.reissue')->withErrors([$e->getName() => $e->getMessage()])->withInput();
+            return to_route('login.reset')->withErrors([$e->getName() => $e->getMessage()])->withInput();
         } catch(Exception) {
-            return to_route('login.reissue')->with('failure', '処理に失敗しました')->withInput();
+            return to_route('login.reset')->with('failure', '処理に失敗しました')->withInput();
         }
     }
 }

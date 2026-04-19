@@ -39,6 +39,12 @@ class UserPolicy
         return $user->id === $model->id;
     }
 
+    // このメソッドは管理者ページのユーザ権限操作時に使用(本人以外のアカウントのみ操作可能とする)
+    public function adminUpdate(User $user, User $model): bool
+    {
+        return $user->id !== $model->id;
+    }
+
     /**
      * Determine whether the user can delete the model.
      */

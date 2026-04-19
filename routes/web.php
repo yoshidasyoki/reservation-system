@@ -28,8 +28,11 @@ Route::get('/login', [LoginController::class, 'index'])->name('login')
 Route::post('/login', [LoginController::class, 'auth'])->name('login.auth')
 ->middleware('guest');
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
-Route::get('/login/reissue', [LoginController::class, 'reissue'])->name('login.reissue');
-Route::patch('/login/reissue', [LoginController::class, 'reset'])->name('login.reissue');
+Route::get('/login/password/reset', [LoginController::class, 'reset'])->name('login.reset')
+->middleware('guest');
+Route::patch('/login/password/regenerate', [LoginController::class, 'regenerate'])
+->name('login.regenerate')
+->middleware('guest');
 
 // ---- 一般ユーザ操作 ----
 // ユーザ関連の操作
@@ -52,16 +55,15 @@ Route::middleware(AdminMiddleware::class)->group(function() {
 
     // メンテナンス管理
     Route::get('/admin/maintenance/checklist', [MaintenanceController::class, 'checklist'])->name('admin.maintenance.checklist');
-    Route::post('/admin/maintenance/checklist', [MaintenanceController::class, 'storeFromChecklist'])->name('admin.maintenance.checklist.store');
+    Route::post('/admin/maintenance/checklist/store', [MaintenanceController::class, 'storeFromChecklist'])->name('admin.maintenance.checklist.store');
     Route::resource('admin/maintenance', MaintenanceController::class)->names('admin.maintenance');
 
     // ユーザ管理
-    Route::patch('/admin/user/{user}/reissue', [AdminUserController::class, 'reissue'])->name('admin.user.reissue');
+    Route::post('/admin/user/{user}/reset', [AdminUserController::class, 'reset'])->name('admin.user.reset');
     Route::resource('admin/user', AdminUserController::class)->names('admin.user');
 
     // 設定
-    // Route::get('admin/setting/{setting}', [SettingController::class, 'index'])->name('admin.setting.index');
     Route::get('admin/setting', [SettingController::class, 'index'])->name('admin.setting.index');
     Route::get('admin/setting/edit', [SettingController::class, 'edit'])->name('admin.setting.edit');
-    Route::put('admin/setting/{setting}', [SettingController::class, 'update'])->name('admin.setting.update');
+    Route::post('admin/setting/{setting}', [SettingController::class, 'update'])->name('admin.setting.update');
 });

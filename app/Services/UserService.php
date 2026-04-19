@@ -42,8 +42,8 @@ class UserService
 
     private function updatePassword(User $user, array $form): void
     {
-        if (!Hash::check($form['pres_pass'], $user->password)) {
-            throw new FormErrorMsgException('pres_pass', 'パスワードが一致しません');
+        if (!Hash::check($form['current_password'], $user->password)) {
+            throw new FormErrorMsgException('current_password', 'パスワードが一致しません');
         }
         $hashedPass = Hash::make($form['password']);
         $user->fill(['password' => $hashedPass])->save();

@@ -4,11 +4,13 @@ namespace App\Services;
 
 use App\Models\Reservation;
 use App\Models\Setting;
+use App\Exceptions\OverlappingReservationException;
+
+use Carbon\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
-use Carbon\Carbon;
-use App\Exceptions\OverlapReservationException;
 
 class ReservationService
 {
@@ -47,10 +49,10 @@ class ReservationService
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
-        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         DB::transaction(function () use ($form) {
-            if ($this->hasOverlapReservation($form)) {
-                throw new OverlapReservationException();
+            if ($this->hasOverlappingReservation($form)) {
+                throw new OverlappingReservationException();
             }
 
             Reservation::create($form);
@@ -81,17 +83,22 @@ class ReservationService
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
-        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         DB::transaction(function () use ($form, $reservationId) {
-            if ($this->hasOverlapReservation($form, $reservationId)) {
-                throw new OverlapReservationException();
+            if ($this->hasOverlappingReservation($form, $reservationId)) {
+                throw new OverlappingReservationException();
             }
 
             $reservation = Reservation::findOrFail($reservationId);
+
+            // 管理者以外のユーザがメンテナンス予約を更新しようとした場合はエラーとして扱う
+            if ($reservation->is_maintenance == true) {
+                Gate::authorize('admin-check');
+            }
+
             $reservation->fill($form)->update();
         });
     }
-
 
     // ---- これ以降は共通使用のメソッドを記載 ----
     // 予約に対して「自動承認 or 承認制」のどちらを適応させるかを判定
@@ -130,7 +137,7 @@ class ReservationService
         return ($hour * 60 + $minute);
     }
 
-    private function hasOverlapReservation(array $form, string $reservationId = ''): bool
+    private function hasOverlappingReservation(array $form, string $reservationId = ''): bool
     {
         return Reservation::where('start', '<', $form['end'])
             ->where('end', '>', $form['start'])

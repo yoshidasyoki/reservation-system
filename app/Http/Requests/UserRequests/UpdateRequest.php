@@ -34,17 +34,17 @@ class UpdateRequest extends FormRequest
                 'password' => ['required'],
             ],
             'password' => [
-                'pres_pass' => ['required'],
+                'current_password' => ['required'],
                 'password' => ['required', 'min:8', 'confirmed'],
             ],
-            'password-reissue' => [
+            'password-reset' => [
                 'email' => ['required', 'email'],
                 'temp_pass' => ['required'],
                 'password' => ['required', 'min:8', 'confirmed'],
             ],
-            'admin-role' => [
-                'role' => ['required', Rule::in(['user', 'master'])]
-            ],
+            // 'admin-role' => [
+            //     'role' => ['required', Rule::in(['user', 'master'])]
+            // ],
             default => [],
         };
 
@@ -64,14 +64,14 @@ class UpdateRequest extends FormRequest
             'email.unique' => 'このメールアドレスは既に使用されています。',
 
             'password.required' => 'パスワードを設定してください。',
-            'pres_pass.required' => 'パスワードは必須です。',
+            'current_password.required' => 'パスワードは必須です。',
             'password.min' => '8文字以上で入力してください。',
             'password.confirmed' => 'パスワードが一致しません。',
 
             'temp_pass.required' => '仮パスワードは必須です',
 
-            'role.required' => '権限選択は必須です',
-            'role.in' => '不正な値です',
+            // 'role.required' => '権限選択は必須です',
+            // 'role.in' => '不正な値です',
         ];
     }
 }

@@ -4,15 +4,8 @@
 @section('card-title', 'パスワード再発行')
 
 @section('card-content')
-    {{-- @if ($errors->any())
-        <div
-            class="mx-auto my-4 w-full rounded-md border border-red-300 bg-red-50 px-4 py-2 text-center text-sm text-red-700">
-            <p class="font-bold">ログインに失敗しました</p>
-            <p class="text-sm"></p>{{ $errors->first('login') }}</p>
-        </div>
-    @endif --}}
 
-    <form action="{{ route('login.reissue', ['resource' => 'password-reissue']) }}" method="POST" class="text-sm text-gray-600 my-6 space-y-3" method="POST">
+    <form action="{{ route('login.regenerate') }}" method="POST" class="text-sm text-gray-600 my-6 space-y-3" method="POST">
         @csrf
         @method('PATCH')
 

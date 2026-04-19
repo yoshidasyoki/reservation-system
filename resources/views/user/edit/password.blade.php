@@ -24,12 +24,12 @@
                     @endif
 
                     <div>
-                        <label for="pres_pass" class="block text-gray-500 mb-2">現在のパスワード：</label>
-                        <input type="password" id="pres_pass" name="pres_pass" class="w-full input-form">
+                        <label for="current_password" class="block text-gray-500 mb-2">現在のパスワード：</label>
+                        <input type="password" id="current_password" name="current_password" class="w-full input-form">
 
-                        @if ($errors->has('pres_pass'))
+                        @if ($errors->has('current_password'))
                             <p class="text-sm text-red-500">
-                                ※ {{ $errors->first('pres_pass') }}
+                                ※ {{ $errors->first('current_password') }}
                             </p>
                         @endif
                     </div>

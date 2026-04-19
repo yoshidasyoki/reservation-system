@@ -11,7 +11,6 @@
         <form action="{{ route('admin.setting.update', $setting->id) }}" class="w-3/5 py-12 text-gray-600 space-y-8"
             method="POST">
             @csrf
-            @method('PUT')
 
             {{-- エラー表示欄 --}}
             @if ($errors->all())

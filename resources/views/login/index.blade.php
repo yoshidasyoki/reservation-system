@@ -35,8 +35,7 @@
         </div>
 
         <button type="submit"
-            class="w-full bg-sky-400 text-white font-bold py-2 rounded
-                                   hover:bg-sky-500 transition-all duration-300 cursor-pointer">
+            class="w-full bg-sky-400 text-white font-bold py-2 roundedhover:bg-sky-500 transition-all duration-300 cursor-pointer">
             ログイン
         </button>
     </form>
@@ -49,7 +48,7 @@
         </p>
 
         <p>
-            <a href="{{ route('login.reissue') }}" class="hover:underline">
+            <a href="{{ route('login.reset', ['resource' => 'password-reset']) }}" class="hover:underline">
                 パスワード忘れはこちら
             </a>
         </p>

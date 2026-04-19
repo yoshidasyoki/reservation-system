@@ -2,17 +2,18 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Http\Request;
-
 use App\Http\Requests\ReservationRequests\ReservationRequest;
 use App\Http\Requests\ReservationRequests\FetchRequest;
 
 use App\Services\ReservationService;
 use App\Models\Reservation;
 
-use App\Exceptions\OverlapReservationException;
+use App\Exceptions\OverlappingReservationException;
 use Exception;
+
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Gate;
+use Illuminate\Http\Request;
 
 class ReservationController extends Controller
 {
@@ -53,11 +54,16 @@ class ReservationController extends Controller
     {
         $form = $request->validated();
 
+        // 管理者以外のユーザがメンテナンス予約をした場合はエラーとして扱う
+        if ($form['is_maintenance'] == true) {
+            Gate::authorize('admin-check');
+        }
+
         try {
             $this->reservationService->store($form);
             return to_route('home')->with('success', '処理が完了しました');
-        } catch (OverlapReservationException) {
-            return back()->with('failure', '既に予約が入っています')->withInput();
+        } catch (OverlappingReservationException) {
+            return to_route('reservation.create')->with('failure', '既に予約が入っています')->withInput();
         } catch (Exception) {
             return back()->with('failure', '処理に失敗しました')->withInput();
         }
@@ -89,15 +95,15 @@ class ReservationController extends Controller
     public function update(ReservationRequest $request, string $id)
     {
         $this->authorize('update', Reservation::findOrfail($id));
-
         $form = $request->validated();
+
         try {
             $this->reservationService->update($form, $id);
             return to_route('reservation.index')->with('success', '変更が完了しました');
-        } catch (OverlapReservationException) {
-            return back()->with('failure', '既に予約が入っています')->withInput();
+        } catch (OverlappingReservationException) {
+            return to_route('reservation.edit', $id)->with('failure', '既に予約が入っています')->withInput();
         } catch (Exception) {
-            return back()->with('failure', '処理に失敗しました')->withInput();
+            return to_route('reservation.edit', $id)->with('failure', '処理に失敗しました')->withInput();
         }
     }
 

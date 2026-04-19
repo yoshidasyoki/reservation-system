@@ -50,7 +50,7 @@
                     {{ $nozzleReplace['hours'] }} / 1000 時間
                 </div>
 
-                <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'nozzle-change']) }}"
+                <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'nozzle-replace']) }}"
                     class="js-recode-confirm" method="POST">
                     @csrf
                     <button type="submit" class="exe-btn px-8">交換実施</button>
@@ -83,7 +83,9 @@
                     <h2 class="text-lg">1ヶ月定期点検</h2>
 
                     <span class="text-gray-600">
-                        @if ($regularCheck['isInitUse'])
+                        @if ($regularCheck['isInitUse'] && is_null($regularCheck['checkDate']))
+                            （まだ一度も使用されていません）
+                        @elseif ($regularCheck['isInitUse'])
                             （初回使用日は、{{ $regularCheck['checkDate']->format('Y年m月d日') }}）
                         @else
                             （前回実施日は、{{ $regularCheck['checkDate']->format('Y年m月d日') }}）
@@ -98,8 +100,8 @@
                 </div>
 
                 <div class="text-right">
-                    <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'month-maintenance']) }}"
-                        class="js-recode-confirm" method="POST">
+                    <form action="{{ route('admin.maintenance.checklist.store', ['resource' => 'regular-check']) }}" method="POST"
+                        class="js-recode-confirm">
                         @csrf
                         <button type="submit" class="exe-btn px-8">点検実施</button>
                     </form>

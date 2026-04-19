@@ -18,6 +18,14 @@ class MaintenanceService
     private const NOTICE_NEAR_REGULAR_CHECK_DAYS = 25;
     private const LIMIT_REGULAR_CHECK_DAYS = 30;
 
+    public function storeFromChecklist(string $resource)
+    {
+        match ($resource) {
+            'nozzle-replace' => $this->storeNozzleReplace(Auth::id()),
+            'regular-check' => $this->storeRegularMaintenance(Auth::id()),
+        };
+    }
+
     public function judgeRegularCheck(): array
     {
         $lastMaintenance = MaintenanceRecode::where('maintenance_category_id', self::REGULAR_CHECK_CATEGORY_ID)
@@ -26,29 +34,9 @@ class MaintenanceService
 
         $maintenance = [];
         if ($lastMaintenance) {
-            // 前回点検からの経過期間を算出
-            $regularCheckDate = $lastMaintenance->maintenance_date;
-            $span = $regularCheckDate->diffInDays(now());
-            $maintenance['status'] =  match (true) {
-                $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
-                $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
-                $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
-            };
-            $maintenance['checkDate'] = $regularCheckDate;
-            $maintenance['isInitUse'] = false;
+            $maintenance = $this->judgeStatusAlreadyHadChecked($lastMaintenance);
         } else {
-            // まだ一度も点検を実施していない場合は初回使用からの経過期間を算出（新品の機械を購入したときを想定）
-            $maintenance['checkDate'] = Reservation::where('status', 'approved')
-                ->orderBy('start', 'asc')
-                ->first()
-                ->start;
-            $span = $maintenance['checkDate']->diffInDays(now());
-            $maintenance['status'] =  match (true) {
-                $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
-                $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
-                $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
-            };
-            $maintenance['isInitUse'] = true;
+            $maintenance = $this->judgeStatusHadnotChecked();
         }
 
         return $maintenance;
@@ -78,21 +66,13 @@ class MaintenanceService
             'maintenance_category_id' => $form['maintenance_category_id'],
             'title' => $form['title'],
             'maintenance_date' => $form['maintenance_date'],
-            'comment' => $form['comment'],
+            'comment' => $form['comment']??null,
         ];
 
         $maintenanceRecode->fill($setData)->save();
     }
 
-    public function storeFromChecklist(string $resource)
-    {
-        match ($resource) {
-            'nozzle-change' => $this->storeNozzleChange(Auth::id()),
-            'month-maintenance' => $this->storeMonthMaintenance(Auth::id()),
-        };
-    }
-
-    private function storeNozzleChange(string $userId): void
+    private function storeNozzleReplace(string $userId): void
     {
         $maintenanceRecode = new MaintenanceRecode();
         $setData = [
@@ -105,7 +85,7 @@ class MaintenanceService
         $maintenanceRecode->fill($setData)->save();
     }
 
-    private function storeMonthMaintenance(string $userId): void
+    private function storeRegularMaintenance(string $userId): void
     {
         $maintenanceRecode = new MaintenanceRecode();
         $setData = [
@@ -139,5 +119,52 @@ class MaintenanceService
         }
 
         return $sumRunHours;
+    }
+
+    // 過去1回以上定期点検を実施している場合の、前回点検日とstatusを出力するメソッド
+    private function judgeStatusAlreadyHadChecked(MaintenanceRecode $lastMaintenance): array
+    {
+        $regularCheckDate = $lastMaintenance->maintenance_date;
+        $span = $regularCheckDate->diffInDays(now());
+
+        $maintenance = [];
+        $maintenance['status'] =  match (true) {
+            $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
+            $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
+            $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
+        };
+        $maintenance['checkDate'] = $regularCheckDate;
+        $maintenance['isInitUse'] = false;
+
+        return $maintenance;
+    }
+
+    // まだ一度も定期点検を実施していない場合の、初回使用日とstatusを出力するメソッド
+    private function judgeStatusHadnotChecked(): array
+    {
+        // 初回使用日を取得
+        $firstUseReservation = Reservation::where('status', 'approved')
+            ->orderBy('start', 'asc')
+            ->first();
+
+        // まだ一度も使用されていない場合は点検不要とみなす
+        if (!$firstUseReservation) {
+            return [
+                'status' => 'ok',
+                'checkDate' => null,
+                'isInitUse' => true,
+            ];
+        }
+
+        $maintenance['checkDate'] = $firstUseReservation->start;
+        $span = $maintenance['checkDate']->diffInDays(now());
+        $maintenance['status'] =  match (true) {
+            $span > self::LIMIT_REGULAR_CHECK_DAYS => 'over',
+            $span >= self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'near',
+            $span < self::NOTICE_NEAR_REGULAR_CHECK_DAYS => 'ok',
+        };
+        $maintenance['isInitUse'] = true;
+
+        return $maintenance;
     }
 }
