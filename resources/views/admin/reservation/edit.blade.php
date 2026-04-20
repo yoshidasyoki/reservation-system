@@ -7,7 +7,7 @@
 @section('content-title', '予約管理ページ')
 @section('content')
     <div class="flex flex-col items-center my-10">
-        <div class="text-md block w-1/2 space-y-4">
+        <div class="text-md block w-1/2 max-w-3xl space-y-4">
 
             @if ($errors->has('status'))
                 <div class="text-red-500 border border-red-700 mb-8 text-center p-2 bg-red-100 rounded">

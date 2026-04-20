@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="flex flex-col items-center my-15 ">
-        <div class="text-md block w-1/2 space-y-4">
+        <div class="text-md block w-1/2 max-w-3xl space-y-4">
 
             <div class="flex items-center gap-4">
                 <span class="text-gray-600 w-20">実施日時</span>

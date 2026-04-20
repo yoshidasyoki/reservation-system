@@ -9,7 +9,7 @@
 
 @section('content')
     <div class="flex justify-center">
-        <div class="my-12 space-y-6 w-5/6 xl:w-3/4">
+        <div class="my-12 space-y-6 w-5/6 xl:w-3/4 max-w-5xl">
 
             <div @class([
                 'border-2',

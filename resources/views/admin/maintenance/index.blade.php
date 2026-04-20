@@ -7,8 +7,9 @@
 @section('content-title', 'メンテナンス（履歴）')
 @section('content')
     <div class="flex flex-col justify-center items-center h-full">
+
         @if (count($maintenanceRecodes) > 0)
-            <div class="w-7/8 lg:px-0 xl:w-4/5">
+            <div class="w-7/8 lg:px-0 xl:w-4/5  max-w-5xl">
                 <header class="flex text-left">
                     <p class="w-32 py-4 text-center">実施日</p>
                     <p class="flex-2 py-4 text-left">タイトル</p>
@@ -28,7 +29,8 @@
                             'hover:bg-gray-300',
                             'bg-stone-200' => $row % 2 === 0,
                         ])>
-                            <span class="w-32 py-1.5 text-center truncate">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
+                            <span
+                                class="w-32 py-1.5 text-center truncate">{{ $maintenanceRecode->maintenance_date->format('Y-m-d') }}</span>
                             <span class="flex-2 py-1.5 truncate text-left">{{ $maintenanceRecode->title }}</span>
                             <span class="flex-2 py-1.5 truncate">{{ $maintenanceRecode->maintenanceCategory->name }}</span>
                             <span class="flex-2 py-1.5 text-left truncate">{{ $maintenanceRecode->user->name }}</span>

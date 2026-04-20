@@ -8,7 +8,7 @@
 @section('content')
     <div class="flex flex-col justify-center items-center h-full">
         @if (count($reservations) > 0)
-            <div class="text-center w-full px-2 lg:px-4 xl:w-4/5 xl:px-0">
+            <div class="text-center w-full px-2 lg:px-4 xl:w-4/5 xl:px-0 max-w-5xl">
                 <header class="flex items-center text-left">
                     <p class="flex-1 px-2 py-4 text-center">承認ステータス</p>
                     <p class="flex-1 px-2 py-4">

@@ -24,7 +24,7 @@
                 'py-2',
                 'rounded',
                 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('user.show'),
+                'underline underline-offset-4' => request()->routeIs('user.show', 'user.edit'),
             ])>
                 アカウント
             </a>
@@ -67,10 +67,10 @@
         <div class="p-8 border-t border-gray-700 space-y-1">
 
             @if ($isAdmin)
-                <a href="{{ route('admin.home') }}" class="flex items-center px-3 py-2 rounded hover:bg-gray-700">
+                <a href="{{ route('admin.home') }}" class="flex items-center gap-2 px-3 py-2 rounded hover:bg-gray-700">
                     <span>管理者はこちら</span>
                     @if ($hasAdminNotification)
-                        <i class="fa-solid fa-circle-exclamation text-amber-400 px-2"></i>
+                        <i class="fa-solid fa-circle-exclamation text-amber-400"></i>
                     @endif
                 </a>
             @endif

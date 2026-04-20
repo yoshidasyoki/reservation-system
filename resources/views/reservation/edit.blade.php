@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="flex flex-col items-center my-10">
-        <div class="w-1/2">
+        <div class="w-1/2 max-w-3xl">
 
             <form action="{{ route('reservation.update', ['reservation' => $reservation->id]) }}"
                 class="text-md block space-y-4" method="POST">

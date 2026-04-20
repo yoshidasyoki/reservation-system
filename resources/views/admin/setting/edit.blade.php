@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="flex justify-center">
-        <form action="{{ route('admin.setting.update', $setting->id) }}" class="w-3/5 py-12 text-gray-600 space-y-8"
+        <form action="{{ route('admin.setting.update', $setting->id) }}" class="w-3/5 max-w-4xl py-12 text-gray-600 space-y-8"
             method="POST">
             @csrf
 

@@ -8,7 +8,7 @@
 
 @section('content')
     <div class="flex flex-col items-center my-15">
-        <form action="{{ route('admin.maintenance.store') }}" class="text-md block w-1/2 space-y-4"
+        <form action="{{ route('admin.maintenance.store') }}" class="text-md block w-1/2 max-w-3xl space-y-4"
             method="POST">
             @csrf
 

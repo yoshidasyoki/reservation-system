@@ -8,15 +8,29 @@
 
 @section('content')
     <div class="flex justify-center">
-        <div class="w-4/5 xl:w-2/3 mt-12">
+        <div class="w-4/5 xl:w-2/3 mt-12 max-w-5xl">
             <h2 class="text-2xl">お知らせ</h2>
 
             <div class="my-8">
                 <h3 class="text-lg">予約管理</h3>
-                <div class="my-4 border border-gray-400 rounded px-8 py-4">
+                <div @class([
+                    'my-4',
+                    'border',
+                    'rounded',
+                    'px-8',
+                    'py-4',
+                    'border-gray-400' => count($pendingReservations) == 0,
+                    'border-amber-500' => count($pendingReservations) > 0,
+                ])>
                     @if (count($pendingReservations) > 0)
+                    <p>
+                        <i class="fa-solid fa-triangle-exclamation text-amber-500"></i>
+                        <span class="text-amber-600">予約の承認を実施してください</span>
+                    </p>
+
                         @foreach ($pendingReservations as $pendingReservation)
-                            <a href="{{ route('admin.reservation.edit', $pendingReservation->id) }}" class="py-0.5 flex gap-4 w-full">
+                            <a href="{{ route('admin.reservation.edit', $pendingReservation->id) }}"
+                                class="py-0.5 flex gap-4 w-full">
                                 <span class="text-gray-500 whitespace-nowrap">
                                     {{ $pendingReservation->updated_at->format('Y/m/d H:i') }}
                                 </span>

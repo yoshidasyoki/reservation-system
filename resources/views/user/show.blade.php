@@ -9,7 +9,7 @@
 @section('content')
     <div class="flex justify-center my-24">
 
-        <div class="space-y-10 w-7/10 xl:w-3/5">
+        <div class="space-y-10 w-7/10 xl:w-3/5 max-w-3xl">
 
             <div class="flex justify-between border text-lg border-gray-600 rounded-md px-12 py-4">
                 <div>

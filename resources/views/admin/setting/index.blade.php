@@ -7,7 +7,7 @@
 @section('content-title', '設定')
 @section('content')
     <div class="flex justify-center">
-        <div class="w-3/5 py-12 text-gray-600 space-y-8">
+        <div class="w-3/5 max-w-4xl py-12 text-gray-600 space-y-8">
 
             {{-- 承認設定欄 --}}
             <div class="border border-gray-400 rounded-lg px-6 py-4">

@@ -22,19 +22,20 @@
             'px-3',
             'py-2',
             'rounded',
+            'flex',
+            'gap-2',
+            'items-center',
             'hover:bg-gray-700',
             'underline underline-offset-4' => request()->routeIs(
-                'admin.reservation.index'),
+                'admin.reservation.index', 'admin.reservation.edit'),
         ])>
-            予約管理
+            @if ($hasPendingReservation == true)
+                <span class="inline-block w-2 h-2 bg-amber-600 rounded-full"></span>
+            @endif
+            <span>予約管理</span>
         </a>
 
-        <div @class([
-            'block',
-            'px-3',
-            'py-2',
-            'rounded',
-        ])>
+        <div @class(['block', 'px-3', 'py-2', 'rounded'])>
             メンテナンス管理
 
             <a href="{{ route('admin.maintenance.checklist') }}" @class([
@@ -44,10 +45,20 @@
                 'px-3',
                 'py-2',
                 'rounded',
+                'flex',
+                'gap-2',
+                'items-center',
                 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('admin.maintenance.checklist'),
+                'underline underline-offset-4' => request()->routeIs(
+                    'admin.maintenance.checklist', 'admin.maintenance.create'),
             ])>
-                チェックリスト
+                @if ($maintenanceNotificationLevel === 'alert')
+                    <span class="inline-block w-2 h-2 bg-red-500 rounded-full"></span>
+                @elseif ($maintenanceNotificationLevel === 'caution')
+                    <span class="inline-block w-2 h-2 bg-amber-600 rounded-full"></span>
+                @endif
+                <span>チェックリスト</span>
+
             </a>
 
             <a href="{{ route('admin.maintenance.index') }}" @class([
@@ -57,7 +68,8 @@
                 'py-2',
                 'rounded',
                 'hover:bg-gray-700',
-                'underline underline-offset-4' => request()->routeIs('admin.maintenance.index'),
+                'underline underline-offset-4' => request()->routeIs(
+                    'admin.maintenance.index', 'admin.maintenance.show', 'admin.maintenance.edit'),
             ])>
                 メンテナンス履歴
             </a>
@@ -70,8 +82,7 @@
             'py-2',
             'rounded',
             'hover:bg-gray-700',
-            'underline underline-offset-4' => request()->routeIs(
-                'admin.user.index'),
+            'underline underline-offset-4' => request()->routeIs('admin.user.index', 'admin.user.show', 'admin.user.edit', 'admin.user.reset'),
         ])>
             ユーザ管理
         </a>
@@ -82,8 +93,7 @@
             'py-2',
             'rounded',
             'hover:bg-gray-700',
-            'underline underline-offset-4' => request()->routeIs(
-                'admin.setting.index'),
+            'underline underline-offset-4' => request()->routeIs('admin.setting.index', 'admin.setting.edit'),
         ])>
             設定
         </a>

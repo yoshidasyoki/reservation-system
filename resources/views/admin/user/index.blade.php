@@ -7,7 +7,7 @@
 @section('content-title', 'ユーザ管理')
 @section('content')
     <div class="flex flex-col justify-center items-center h-full">
-        <div class="w-full px-10 lg:w-7/8 lg:px-0 xl:w-4/5">
+        <div class="w-full px-10 lg:w-7/8 lg:px-0 xl:w-4/5 max-w-5xl">
 
             @if (count($users) > 0)
                 <div>
