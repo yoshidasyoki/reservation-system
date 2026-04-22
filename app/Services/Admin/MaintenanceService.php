@@ -144,6 +144,7 @@ class MaintenanceService
     {
         // 初回使用日を取得
         $firstUseReservation = Reservation::where('status', 'approved')
+            ->where('end', '<=', now())
             ->orderBy('start', 'asc')
             ->first();
 
