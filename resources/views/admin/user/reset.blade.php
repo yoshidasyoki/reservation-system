@@ -46,7 +46,7 @@
             </div>
 
             <div class="flex justify-between gap-3 w-full">
-                <a href="{{ route('admin.user.show', $user->id) }}" class="w-1/2 text-sm text-center cancel-btn">
+                <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center cancel-btn">
                     戻る
                 </a>
 

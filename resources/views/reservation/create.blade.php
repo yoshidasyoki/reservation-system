@@ -62,7 +62,7 @@
                 @endif
             </div>
 
-            @if (Auth::user()->role === 'master')
+            @if (Auth::user()->role === 'admin')
                 <div class="my-6">
                     <p>メンテナンス予約</p>
                     <p class="text-sm">

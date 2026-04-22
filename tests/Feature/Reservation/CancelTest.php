@@ -18,6 +18,7 @@ class CancelTest extends TestCase
      * A basic feature test example.
      */
 
+    // ---- 未ログイン状態での動作テスト ----
     // 未ログイン状態では予約の取り消しは行えないことを確認
     public function test_guest_user_cannot_cancel_reservation(): void
     {
@@ -30,12 +31,14 @@ class CancelTest extends TestCase
         $this->assertDatabaseHas('reservations', ['id' => $reservation->id]);
     }
 
+    // ---- ログイン状態での動作テスト ----
     // 予約者本人の予約を取り消しできることを確認
     public function test_my_account_can_cancel_reservation(): void
     {
         $user = $this->createUser(self::MY_USER);
         $this->actingAs($user);
         $reservation = $this->setReservationRecode($user->id);
+        $res = Reservation::findOrfail($reservation->id);
 
         $response = $this->delete(route('reservation.destroy', $reservation->id));
 
@@ -51,6 +54,20 @@ class CancelTest extends TestCase
 
         $otherUser = $this->createUser(self::OTHER_USER);
         $this->actingAs($otherUser);
+        $response = $this->delete(route('reservation.destroy', $reservation->id));
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('reservations', ['id' => $reservation->id]);
+    }
+
+    // マスターユーザは予約の取消しは行えないことを確認
+    public function test_master_cannot_cancel_reservation(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+        $reservation = $this->setReservationRecode($master->id);
+
+        $this->actingAs($master);
         $response = $this->delete(route('reservation.destroy', $reservation->id));
 
         $response->assertStatus(403);
@@ -74,12 +91,21 @@ class CancelTest extends TestCase
         'group' => 'テスト課',
     ];
 
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
+    ];
+
     private function createUser(array $userData): User
     {
         return User::create([
             'name' => $userData['name'],
             'email' => $userData['email'],
             'password' => Hash::make($userData['password']),
+            'role' => $userData['role'],
             'group' => $userData['group'],
         ]);
     }

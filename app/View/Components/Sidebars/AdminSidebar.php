@@ -8,6 +8,7 @@ use App\Services\Admin\AdminHomeService;
 use App\Services\Admin\MaintenanceService;
 
 use \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Contracts\View\View;
 use Illuminate\View\Component;
 
@@ -15,6 +16,7 @@ class AdminSidebar extends Component
 {
     public bool $hasPendingReservation;
     public string $maintenanceNotificationLevel;
+    public string $isAdmin;
 
     /**
      * Create a new component instance.
@@ -26,6 +28,7 @@ class AdminSidebar extends Component
     {
         $this->hasPendingReservation = $this->checkExistPendingReservation();
         $this->maintenanceNotificationLevel = $this->judgeMaintenanceNotification();
+        $this->isAdmin = Gate::allows('access-admin-only');
     }
 
     private function checkExistPendingReservation(): bool

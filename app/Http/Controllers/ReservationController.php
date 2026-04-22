@@ -56,7 +56,7 @@ class ReservationController extends Controller
 
         // 管理者以外のユーザがメンテナンス予約をした場合はエラーとして扱う
         if ($form['is_maintenance'] == true) {
-            Gate::authorize('admin-check');
+            Gate::authorize('access-admin-only');
         }
 
         try {

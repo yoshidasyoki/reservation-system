@@ -77,7 +77,7 @@ class UserTest extends TestCase
         $user = $this->createUser(self::USER);
         $this->actingAs($user);
 
-        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'master']);
+        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'admin']);
         $response->assertStatus(403);
     }
 
@@ -89,10 +89,10 @@ class UserTest extends TestCase
         $this->actingAs($myAdmin);
 
         // 管理者権限を付与できることを確認
-        $this->patch(route('admin.user.update', $user->id), ['role' => 'master']);
+        $this->patch(route('admin.user.update', $user->id), ['role' => 'admin']);
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
-            'role' => 'master',
+            'role' => 'admin',
         ]);
 
         // 管理者権限をはく奪できることを確認
@@ -108,12 +108,12 @@ class UserTest extends TestCase
     {
         $myAdmin = $this->createUser(self::ADMIN);
         $this->actingAs($myAdmin);
-        $response = $this->patch(route('admin.user.update', $myAdmin->id), ['role' => 'master']);
+        $response = $this->patch(route('admin.user.update', $myAdmin->id), ['role' => 'admin']);
 
         $response->assertStatus(403);
         $this->assertDatabaseHas('users', [
             'id' => $myAdmin->id,
-            'role' => 'master',
+            'role' => 'admin',
         ]);
     }
 
@@ -142,6 +142,121 @@ class UserTest extends TestCase
         $this->assertEmpty(User::find($user->id)->temp_pass); // 仮パスワードが発行できていないことを確認
     }
 
+    // ---- マスターユーザの動作テスト ----
+    // 管理者ユーザはマスターユーザの権限編集ページへアクセスできないことを確認
+    public function test_admin_cannot_access_edit_role_page_to_master_account(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $admin = $this->createUser(self::ADMIN);
+        $this->actingAs($admin);
+
+        $response = $this->get(route('admin.user.edit', $master->id));
+        $response->assertStatus(403);
+    }
+
+    // 管理者ユーザはマスターユーザの権限変更はできないことを確認
+    public function test_admin_cannot_edit_role_to_master_account(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+        $response = $this->patch(route('admin.user.update', $master->id), ['role' => 'user']);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('users', [
+            'id' => $master->id,
+            'role' => 'master',
+        ]);
+    }
+
+    // マスターユーザは権限編集ページへアクセスできることを確認
+    public function test_master_can_access_edit_role_page(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $admin = $this->createUser(self::ADMIN);
+        $this->actingAs($admin);
+
+        $response = $this->get(route('admin.user.edit', $master->id));
+        $response->assertStatus(403);
+    }
+
+    // マスターユーザは自分以外のユーザーの権限変更ができることを確認
+    public function test_master_can_edit_role(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $user = $this->createUser(self::USER);
+        $this->actingAs($master);
+        $response = $this->patch(route('admin.user.update', $master->id), ['role' => 'user']);
+
+        // マスターユーザ自身の権限は変更できないことを確認
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('users', [
+            'id' => $master->id,
+            'role' => 'master',
+        ]);
+
+        // 他のユーザの権限は変更できることを確認
+        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'admin']);
+        $response->assertRedirect(route('admin.user.index'));
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role' => 'admin',
+        ]);
+    }
+
+    // マスター権限は誰も割り振れない（masteruser以外には付与不可である）ことを確認
+    public function test_no_one_can_edit_role_to_master(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $user = $this->createUser(self::USER);
+        $this->actingAs($master);
+
+        $this->get(route('admin.user.edit', $user->id));
+        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'master']);
+
+        $response->assertRedirect(route('admin.user.edit', $user->id));
+        $this->assertDatabaseHas('users', [
+            'id' => $user->id,
+            'role' => 'user',
+        ]);
+    }
+
+    // マスター権限は誰も変更できないことを確認
+    public function test_no_one_can_edit_master_role(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $admin = $this->createUser(self::ADMIN);
+
+        // 管理者ユーザはマスターユーザの権限をはく奪できないことを確認
+        $this->actingAs($admin);
+        $this->patch(route('admin.user.update', $master->id), ['role' => 'admin']);
+        $this->assertDatabaseHas('users', [
+            'id' => $master->id,
+            'role' => 'master',
+        ]);
+
+        // マスターユーザ自身もマスター権限から変更できないことを確認
+        $this->actingAs($master);
+        $this->patch(route('admin.user.update', $master->id), ['role' => 'admin']);
+        $this->assertDatabaseHas('users', [
+            'id' => $master->id,
+            'role' => 'master',
+        ]);
+    }
+
+    // 管理者が0人になりそうなときは管理者権限のはく奪が行われないことを確認
+    public function test_cannot_remove_last_administrator(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $admin = $this->createUser(self::ADMIN);
+
+        $this->actingAs($master);
+        $this->patch(route('admin.user.update', $master->id), ['role' => 'user']);
+        $this->assertDatabaseHas('users', [
+            'id' => $admin->id,
+            'role' => 'admin',
+        ]);
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'user',
@@ -155,10 +270,17 @@ class UserTest extends TestCase
         'name' => 'myadmin',
         'email' => 'myadmin@mail',
         'password' => 'myadminpassword',
-        'role' => 'master',
+        'role' => 'admin',
         'group' => 'テスト課',
     ];
 
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
+    ];
 
     private function createUser(array $userData): User
     {

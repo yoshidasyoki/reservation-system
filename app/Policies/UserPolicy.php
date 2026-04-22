@@ -23,6 +23,16 @@ class UserPolicy
         return $user->id === $model->id;
     }
 
+    // マスターユーザの情報を閲覧できるのはマスターユーザのみに制御
+    public function adminView(User $user, User $model): bool
+    {
+        if ($model->role === 'master') {
+            return $user->role === 'master';
+        }
+
+        return true;
+    }
+
     /**
      * Determine whether the user can create models.
      */
@@ -39,9 +49,14 @@ class UserPolicy
         return $user->id === $model->id;
     }
 
-    // このメソッドは管理者ページのユーザ権限操作時に使用(本人以外のアカウントのみ操作可能とする)
     public function adminUpdate(User $user, User $model): bool
     {
+        // マスターユーザの権限は変更できないよう制御
+        if ($model->role === 'master') {
+            return false;
+        }
+
+        // それ以外は管理者本人以外の権限は変更可能とする
         return $user->id !== $model->id;
     }
 

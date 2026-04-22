@@ -16,6 +16,7 @@ class UpdateTest extends TestCase
      * A basic feature test example.
      */
 
+    // ---- 認可処理（本人か他人かで動作が変わるかをテスト）----
     // ログインユーザ本人のユーザ情報にのみアクセスできることを確認
     public function test_only_my_account_can_access_user_infomation_page(): void
     {
@@ -54,7 +55,7 @@ class UpdateTest extends TestCase
     }
 
     // ログインユーザ本人の名前と部署名を変更できることを確認
-    public function test_my_account_can_update_from_personal_info_edit_page(): void
+    public function test_my_account_can_edit_from_personal_info_edit_page(): void
     {
         $myUser = $this->createUser(self::MY_USER);
         $this->actingAs($myUser);
@@ -78,7 +79,7 @@ class UpdateTest extends TestCase
     }
 
     // 他人ユーザの名前・部署名は変更できないことを確認
-    public function test_other_user_cannot_update_from_personal_info_edit_page(): void
+    public function test_other_user_cannot_edit_from_personal_info_edit_page(): void
     {
         $myUser = $this->createUser(self::MY_USER);
         $otherUser = $this->createUser(self::OTHER_USER);
@@ -100,7 +101,7 @@ class UpdateTest extends TestCase
     }
 
     // ログインユーザ本人のメールアドレスを変更できることを確認
-    public function test_my_account_can_update_from_email_edit_page(): void
+    public function test_my_account_can_edit_from_email_edit_page(): void
     {
         $user = $this->createUser(self::MY_USER);
         $this->actingAs($user);
@@ -129,7 +130,7 @@ class UpdateTest extends TestCase
     }
 
     // 他人のメールアドレスは変更できないことを確認
-    public function test_other_user_cannot_update_from_email_edit_pate(): void
+    public function test_other_user_cannot_edit_from_email_edit_pate(): void
     {
         $myUser = $this->createUser(self::MY_USER);
         $otherUser = $this->createUser(self::OTHER_USER);
@@ -150,7 +151,7 @@ class UpdateTest extends TestCase
     }
 
     // ログインユーザ本人のパスワードを変更できることを確認
-    public function test_my_account_can_update_from_password_edit_page(): void
+    public function test_my_account_can_edit_from_password_edit_page(): void
     {
         $user = $this->createUser(self::MY_USER);
         $this->actingAs($user);
@@ -182,7 +183,7 @@ class UpdateTest extends TestCase
     }
 
     // 他人のパスワードは変更できないことを確認
-    public function test_other_user_cannot_update_from_password_edit_page(): void
+    public function test_other_user_cannot_edit_from_password_edit_page(): void
     {
         $myUser = $this->createUser(self::MY_USER);
         $otherUser = $this->createUser(self::OTHER_USER);
@@ -203,11 +204,57 @@ class UpdateTest extends TestCase
         $this->assertTrue(Hash::check(self::OTHER_USER['password'], $updatedOtherUser->password));  // パスワードが更新されていないことを確認
     }
 
+    // ---- マスターユーザの動作テスト ----
+    // マスターユーザのユーザ情報は変更できないことを確認
+    public function test_master_cannot_edit_personal_info(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->patch(route('user.update', ['user' => $master->id, 'resource' => 'personal-info']), [
+            'name' => 'invaliduser',
+            'group' => 'invalid',
+        ]);
+        $response->assertStatus(403);
+        $this->assertEquals(self::MASTER['name'], $master->name); // 名前が更新されていないことを確認
+        $this->assertEquals(self::MASTER['group'], $master->group); // 部署名が更新されていないことを確認
+    }
+
+    // メールアドレス情報を変更できないことを確認
+    public function test_master_cannot_edit_email(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->patch(route('user.update', ['user' => $master->id, 'resource' => 'email']), [
+            'email' => 'invalid@mail',
+            'password' => 'invalidpassword',
+        ]);
+        $response->assertStatus(403);   // 処理が拒否されることを確認
+        $this->assertEquals(self::MASTER['email'], $master->email);  // メールアドレスが更新されていないことを確認
+    }
+
+    // パスワードを変更できないことを確認
+    public function test_master_cannot_edit_password(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->patch(route('user.update', ['user' => $master->id, 'resource' => 'password']), [
+            'current_password' => self::MASTER['password'],
+            'password' => 'invalidpassword',
+            'password_confirmation' => 'invalidpassword',
+        ]);
+        $response->assertStatus(403);   // 処理が拒否されることを確認
+        $this->assertTrue(Hash::check(self::MASTER['password'], $master->password));  // パスワードが更新されていないことを確認
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const MY_USER = [
         'name' => 'myuser',
         'email' => 'myuser@mail',
         'password' => 'mypassword',
+        'role' => 'user',
         'group' => 'テスト課',
     ];
 
@@ -215,7 +262,16 @@ class UpdateTest extends TestCase
         'name' => 'otheruser',
         'email' => 'otheruser@mail',
         'password' => 'otherpassword',
+        'role' => 'user',
         'group' => 'テスト課',
+    ];
+
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
     ];
     private function createUser(array $userData): User
     {
@@ -223,6 +279,7 @@ class UpdateTest extends TestCase
             'name' => $userData['name'],
             'email' => $userData['email'],
             'password' => Hash::make($userData['password']),
+            'role' => $userData['role'],
             'group' => $userData['group'],
         ]);
     }

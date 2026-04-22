@@ -43,7 +43,7 @@ class UserSidebar extends Component
 
     private function checkAdmin(): bool
     {
-        return Auth::check() && Auth::user()->role === 'master';
+        return Auth::check() && Auth::user()->role === 'admin';
     }
 
     private function checkAdminNotification(): bool

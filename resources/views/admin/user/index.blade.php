@@ -34,13 +34,16 @@
                                 <span class="flex-1 py-1.5 truncate">{{ $user->group }}</span>
                                 <span class="flex-2 py-1.5 truncate">{{ $user->email }}</span>
                                 <span class="w-50 py-1.5 text-center">
+                                    @if ($user->role === 'master')
+                                        <span class="text-sm text-gray-800">※ ユーザ権限管理のみ可</span>
+                                    @else
                                     <div class="flex gap-3 items-center justify-center">
                                         <div>
                                             <i class="fa-regular fa-square-check"></i>
                                             <span>一般</span>
                                         </div>
                                         <div>
-                                            @if ($user->role === 'master')
+                                            @if ($user->role === 'admin')
                                                 <i class="fa-regular fa-square-check"></i>
                                             @else
                                                 <i class="fa-regular fa-square text-gray-400"></i>
@@ -48,10 +51,11 @@
                                             <span @class(['text-gray-400' => $user->role === 'user'])>管理者</span>
                                         </div>
                                     </div>
+                                    @endif
                                 </span>
 
                                 <span class="w-12 py-1.5 flex justify-center items-center gap-2">
-                                    @if ($user->id !== Auth::id())
+                                    @if ($user->id !== Auth::id() && $user->role !== 'master')
                                         <form action="{{ route('admin.user.edit', $user->id) }}">
                                             <button type="submit">
                                                 <i class="fa-regular fa-pen-to-square cursor-pointer"></i>

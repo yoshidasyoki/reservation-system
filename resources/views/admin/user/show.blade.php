@@ -26,53 +26,39 @@
             </div>
 
             <div class="my-8 space-y-5 border border-gray-400 rounded p-6">
-                <div>
-                    <div class="mb-2">
-                        <div class="flex">
-                            <span class="text-gray-600">仮パスワード：</span>
 
-                            <form action="{{ route('admin.user.reset', $user->id) }}" method="POST">
-                                @csrf
-                                <button type="submit" class="text-sky-600 cursor-pointer hover:underline">
-                                    <span>発行操作</span>
-                                    <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                                </button>
-                            </form>
-
-                        </div>
+                <h2>権限設定</h2>
+                @if ($user->role === 'master')
+                    <div class="text-gray-600 text-sm mt-1 my-3">
+                        <p>このユーザはマスターユーザです</p>
+                        <p>※ 登録ユーザの管理者権限に関する処理のみ可能です</p>
+                        <p>※ 予約やメンテナンスの管理は行えませんのでご注意ください</p>
                     </div>
-                    <p class="text-sm text-gray-600">※ 利用者よりパスワードの再設定依頼があった場合に使用してください</p>
-                </div>
+                @else
+                    <div class="text-gray-600 text-sm mt-1 my-3">
+                        <p>※ 管理者権限ではすべての権限を付与します</p>
+                        <p>※ 利用者権限では予約権限のみ付与します</p>
+                    </div>
 
-                <div>
                     <div class="flex">
-                        <p class="text-gray-600">権限設定：</p>
-                        <div class="space-x-5 mx-8">
-                            <label for="master" class="inline-flex items-center gap-1">
-                                <input type="radio" name="role" id="master" value="master" disabled
-                                    {{ old('role', $user->role) === 'master' ? 'checked' : '' }}
-                                    class="cursor-pointer text-gray-600">
-                                <span class="text-gray-600">管理者権限</span>
+                        <div class="space-x-5">
+                            <label for="admin" class="cursor-pointer inline-flex items-center gap-1">
+                                <input type="radio" name="role" id="admin" value="admin" disabled
+                                    {{ old('role', $user->role) === 'admin' ? 'checked' : '' }} class="cursor-pointer">管理者権限
                             </label>
-                            <label for="user" class="inline-flex items-center gap-1">
+                            <label for="user" class="cursor-pointer inline-flex items-center gap-1">
                                 <input type="radio" name="role" id="user" value="user" disabled
-                                    {{ old('role', $user->role) === 'user' ? 'checked' : '' }}
-                                    class="cursor-pointer text-gray-600">
-                                <span class="text-gray-600">利用者権限</span>
+                                    {{ old('role', $user->role) === 'user' ? 'checked' : '' }} class="cursor-pointer">利用者権限
                             </label>
                         </div>
                     </div>
-
-                    @if ($errors->has('role'))
-                        <p class="flex-col text-sm text-red-500">※ {{ $errors->first('role') }}</p>
-                    @endif
-                </div>
+                @endif
 
             </div>
 
 
             <div class="flex justify-between gap-3 w-full">
-                @if ($user->id === Auth::id())
+                @if ($user->id === Auth::id() || $user->role === 'master')
                     <a href="{{ route('admin.user.index') }}" class="w-full text-sm text-center cancel-btn">
                         戻る
                     </a>

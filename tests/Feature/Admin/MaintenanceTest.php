@@ -12,7 +12,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Tests\TestCase;
 
-class MainenanceTest extends TestCase
+class MaintenanceTest extends TestCase
 {
     use RefreshDatabase;
     /**
@@ -220,6 +220,82 @@ class MainenanceTest extends TestCase
         $this->assertSoftDeleted('maintenance_recodes', ['id' => $maintenance->id]);
     }
 
+    // ---- マスターユーザの動作テスト ----
+    // マスターユーザはノズル交換の記録を行えないことを確認
+    public function test_master_cannot_recode_nozzle_replacement(): void
+    {
+        $this->createMainenanceCategoryTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->post(route('admin.maintenance.checklist.store', ['resource' => 'nozzle-replace']));
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('maintenance_recodes', [
+            'title' => 'ノズル交換',
+            'maintenance_category_id' => 1,
+        ]);
+    }
+
+    // マスターユーザは1ヶ月点検の記録を行えないことを確認
+    public function test_master_cannot_recode_regular_check(): void
+    {
+        $this->createMainenanceCategoryTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->post(route('admin.maintenance.checklist.store', ['resource' => 'regular-check']));
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('maintenance_recodes', [
+            'title' => '1ヶ月定期点検',
+            'maintenance_category_id' => 2,
+        ]);
+    }
+
+    // マスターユーザはメンテナンス記録を行えないことを確認
+    public function test_master_cannot_recode_maintenance(): void
+    {
+        $this->createMainenanceCategoryTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $response = $this->post(route('admin.maintenance.store', $this->createMaintenanceRequestArray($master->id)));
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('maintenance_recodes', $this->createMaintenanceRequestArray($master->id));
+    }
+
+    // マスターユーザはメンテナンス記録の編集は行えないことを確認
+    public function test_master_cannot_update_maintenance_recode(): void
+    {
+        $this->createMainenanceCategoryTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+        $maintenance = $this->setMaintenanceRecode($master->id);
+
+        $updateMaintenance = $this->createMaintenanceRequestArray($master->id, [
+            'title' => '変更テスト',
+            'maintenance_category_id' => 4,
+            'maintenance_date' => now()->subDay()->format('Y-m-d'),
+        ]);
+
+        $response = $this->put(route('admin.maintenance.update', $maintenance->id), $updateMaintenance);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('maintenance_recodes', $updateMaintenance);
+    }
+
+    // マスターユーザはメンテナンス記録を削除できないことを確認
+    public function test_master_cannot_remove_maintenance_recode(): void
+    {
+        $this->createMainenanceCategoryTable();
+        $master = $this->createUser(self::USER);
+        $this->actingAs($master);
+        $maintenance = $this->setMaintenanceRecode($master->id);
+
+        $response = $this->delete(route('admin.maintenance.destroy', $maintenance->id));
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('maintenance_recodes', ['id' => $maintenance->id]);
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'user',
@@ -233,8 +309,16 @@ class MainenanceTest extends TestCase
         'name' => 'admin',
         'email' => 'admin@mail',
         'password' => 'adminpassword',
-        'role' => 'master',
+        'role' => 'admin',
         'group' => 'テスト課',
+    ];
+
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
     ];
 
     private function createUser(array $userData): User

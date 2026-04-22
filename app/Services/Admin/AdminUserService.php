@@ -15,7 +15,8 @@ class AdminUserService
 {
     public function findUsers(): LengthAwarePaginator
     {
-        $otherUsers = User::whereNot('id', Auth::id());
+        // マスターユーザの情報はマスターユーザでログインしたときのみ表示させる
+        $otherUsers = User::whereNot('id', Auth::id())->whereNot('role', 'master');
         $myUser = User::where('id', Auth::id());
 
         // ログイン者本人の情報がトップに来るようにデータを取得
@@ -27,7 +28,7 @@ class AdminUserService
         // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         DB::transaction(function () use ($form, $user) {
             $user->update($form);
-            $hasAdminAccount = User::where('role', 'master')->exists();
+            $hasAdminAccount = User::where('role', 'admin')->exists();
             if (!$hasAdminAccount) {
                 throw new FormErrorMsgException('role', '管理者が0人となるため処理を実行できません');
             }

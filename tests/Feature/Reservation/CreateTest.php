@@ -17,21 +17,12 @@ class CreateTest extends TestCase
      * A basic feature test example.
      */
 
+    // ---- 未ログイン状態の動作テスト ----
     // 未ログイン状態であれば予約ページにアクセスできないことを確認
     public function test_guest_user_cannot_access_create_reservation_page(): void
     {
         $response = $this->get(route('reservation.create'));
         $response->assertRedirect(route('login'));
-    }
-
-    // ログイン状態であれば予約登録ページにアクセスできることを確認
-    public function test_authenticated_user_access_create_reservation_page(): void
-    {
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-        $response = $this->get(route('reservation.create'));
-
-        $response->assertStatus(200);
     }
 
     // 未ログイン状態では予約できないことを確認
@@ -45,6 +36,17 @@ class CreateTest extends TestCase
         $response->assertRedirect(route('login'));
 
         $this->assertDatabaseMissing('reservations', $reservation['expectedResults']);
+    }
+
+    // ---- ログイン状態の動作テスト ----
+    // ログイン状態であれば予約登録ページにアクセスできることを確認
+    public function test_authenticated_user_access_create_reservation_page(): void
+    {
+        $user = $this->createUser(self::USER);
+        $this->actingAs($user);
+        $response = $this->get(route('reservation.create'));
+
+        $response->assertStatus(200);
     }
 
     // ログイン状態であれば予約できることを確認
@@ -96,6 +98,7 @@ class CreateTest extends TestCase
         $this->assertDatabaseMissing('reservations', $overlapReservation['expectedResults']);
     }
 
+    // ---- 認可処理（一般ユーザ / 管理者ユーザ）の動作テスト ----
     // 一般ユーザはメンテナンス予約できないことを確認
     public function test_user_cannot_create_maintenance_reservation(): void
     {
@@ -124,6 +127,21 @@ class CreateTest extends TestCase
         $this->assertDatabaseHas('reservations', $maintenanceReservation['expectedResults']);
     }
 
+    // ---- マスターユーザの動作テスト ----
+    // マスターユーザはメンテナンス予約できないことを確認
+    public function test_master_cannot_create_maintenance_reservation(): void
+    {
+        $this->createSettingTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+
+        $maintenanceReservation = $this->createReservationArray($master, ['is_maintenance' => true]);
+        $response = $this->post(route('reservation.store'), $maintenanceReservation['request']);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseMissing('reservations', $maintenanceReservation['expectedResults']);
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'testuser',
@@ -136,9 +154,17 @@ class CreateTest extends TestCase
     private const ADMIN = [
         'name' => 'adminuser',
         'email' => 'adminuser@mail',
-        'role' => 'master',
+        'role' => 'admin',
         'password' => 'password',
         'group' => '管理者課',
+    ];
+
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
     ];
 
     private function createUser(array $userData): User
@@ -179,12 +205,17 @@ class CreateTest extends TestCase
             'run_time_minute' => $params['run_time_minute'],
         ];
 
+        $status = 'pending';
+        if ($user->role === 'admin') {
+            $status = 'approved';
+        }
+
         // 予約の登録に成功した場合にDBに保存される情報を定義
         $reservation['expectedResults'] = [
             'title' => 'test reservation',
             'user_id' => $user->id,
             // ↓ settingsテーブルのレコード次第ではstatusの条件変更が必要
-            'status' => $user->role === 'master' ? 'approved' : 'pending',
+            'status' => $status,
             'start' => "{$params['start_day']} {$params['start_hour']}:00:00",
             'end' => "{$params['end_day']} {$params['end_hour']}:00:00",
             'run_time' => $params['run_time_hour'] * 60 + $params['run_time_minute'],

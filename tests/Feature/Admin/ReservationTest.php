@@ -88,6 +88,26 @@ class ReservationTest extends TestCase
         ]);
     }
 
+    // ---- マスターユーザの動作テスト ----
+    // マスターユーザは承認ステータスを変更できないことを確認
+    public function test_master_cannot_set_reservation_approval_status(): void
+    {
+        $this->createSettingTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+        $reservation = $this->setReservationRecode($master->id, ['status' => 'pending']);
+
+        $response = $this->patch(route('admin.reservation.update', $reservation->id), [
+            'status' => 'approved',
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('reservations', [
+            'id' => $reservation->id,
+            'status' => 'pending',
+        ]);
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'user',
@@ -101,8 +121,16 @@ class ReservationTest extends TestCase
         'name' => 'admin',
         'email' => 'admin@mail',
         'password' => 'adminpassword',
-        'role' => 'master',
+        'role' => 'admin',
         'group' => 'テスト課',
+    ];
+
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
     ];
 
     private function createUser(array $userData): User

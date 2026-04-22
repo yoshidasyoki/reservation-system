@@ -124,6 +124,22 @@ class SettingTest extends TestCase
         $this->assertEquals($updateSetting->approval_condition, 'all_approval');
     }
 
+    // ---- マスターユーザの動作テスト
+    // 一般ユーザは承認ステータスを変更できないことを確認
+    public function test_master_cannot_edit_admin_setting(): void
+    {
+        $this->createSettingTable();
+        $master = $this->createUser(self::MASTER);
+        $this->actingAs($master);
+        $setting = Setting::where('is_selected', true)->first();    // 初期設定ではすべて承認制(approval_condition = all_approval)
+
+        $response = $this->post(route('admin.setting.update', $setting->id), ['is_auto_approval' => '1']);
+        $response->assertStatus(403);
+
+        $updateSetting = Setting::where('is_selected', true)->first();
+        $this->assertEquals($updateSetting->approval_condition, 'all_approval');
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'user',
@@ -137,8 +153,16 @@ class SettingTest extends TestCase
         'name' => 'myadmin',
         'email' => 'myadmin@mail',
         'password' => 'myadminpassword',
-        'role' => 'master',
+        'role' => 'admin',
         'group' => 'テスト課',
+    ];
+
+    private const MASTER = [
+        'name' => 'masteruser',
+        'email' => 'masteruser@mail',
+        'password' => 'masterpassword',
+        'role' => 'master',
+        'group' => 'masteruser',
     ];
 
     private function createUser(array $userData): User

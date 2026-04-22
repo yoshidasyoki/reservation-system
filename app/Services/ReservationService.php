@@ -93,7 +93,7 @@ class ReservationService
 
             // 管理者以外のユーザがメンテナンス予約を更新しようとした場合はエラーとして扱う
             if ($reservation->is_maintenance == true) {
-                Gate::authorize('admin-check');
+                Gate::authorize('access-admin-only');
             }
 
             $reservation->fill($form)->update();
@@ -117,7 +117,7 @@ class ReservationService
         }
 
         // 管理者による予約は予約可能であれば自動で承認済扱いとする
-        if (Auth::user()->role === 'master') {
+        if (Auth::user()->role === 'admin') {
             $isAutoApproval = true;
         }
 

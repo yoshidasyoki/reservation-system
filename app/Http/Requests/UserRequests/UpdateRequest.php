@@ -42,9 +42,6 @@ class UpdateRequest extends FormRequest
                 'temp_pass' => ['required'],
                 'password' => ['required', 'min:8', 'confirmed'],
             ],
-            // 'admin-role' => [
-            //     'role' => ['required', Rule::in(['user', 'master'])]
-            // ],
             default => [],
         };
 

@@ -10,6 +10,7 @@ use App\Models\User;
 use App\Exceptions\FormErrorMsgException;
 
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Auth;
 
 class AdminUserController extends Controller
@@ -46,6 +47,8 @@ class AdminUserController extends Controller
     public function show(string $id)
     {
         $user = User::findOrFail($id);
+        $this->authorize('adminView', $user);
+
         return view('admin.user.show', ['user' => $user]);
     }
 
