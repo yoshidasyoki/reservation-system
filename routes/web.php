@@ -25,6 +25,7 @@ use Illuminate\Support\Facades\Route;
 
 // トップページ
 Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservations']);
 
 // ログイン
 Route::get('/login', [LoginController::class, 'index'])->name('login')
@@ -43,14 +44,12 @@ Route::patch('/login/password/regenerate', [LoginController::class, 'regenerate'
 Route::resource('user', UserController::class)->only(['create', 'store'])
     ->middleware('guest');
 
-Route::middleware(UserPageMiddleware::class)->group(function () {
+Route::middleware(['auth', UserPageMiddleware::class])->group(function () {
     // ユーザの編集処理
-    Route::resource('user', UserController::class)->only(['show', 'edit', 'update'])
-        ->middleware('auth');
+    Route::resource('user', UserController::class)->only(['show', 'edit', 'update']);
 
     // 予約操作
-    Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservations']);
-    Route::resource('reservation', ReservationController::class)->middleware('auth');
+    Route::resource('reservation', ReservationController::class);
 });
 
 // ---- 管理者ユーザ操作 ----
