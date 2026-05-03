@@ -49,7 +49,7 @@ class ReservationService
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
-        // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');  // テスト実行時にはこの行をコメントアウトしないと動作しない
         $reservation = DB::transaction(function () use ($form) {
             if ($this->hasOverlappingReservation($form)) {
                 throw new OverlappingReservationException();
@@ -85,7 +85,7 @@ class ReservationService
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
-        // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');  // テスト実行時にはこの行をコメントアウトしないとエラーになる
         DB::transaction(function () use ($form, $reservationId) {
             if ($this->hasOverlappingReservation($form, $reservationId)) {
                 throw new OverlappingReservationException();
