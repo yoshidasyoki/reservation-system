@@ -43,20 +43,22 @@ class ReservationService
     }
 
     // ---- 予約の新規追加処理（ReservationControllerの「store」に該当） ----
-    public function store(array $form): void
+    public function store(array $form): Reservation
     {
         $form['user_id'] = Auth::id();
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
         // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
-        DB::transaction(function () use ($form) {
+        $reservation = DB::transaction(function () use ($form) {
             if ($this->hasOverlappingReservation($form)) {
                 throw new OverlappingReservationException();
             }
 
-            Reservation::create($form);
+            return Reservation::create($form);
         });
+
+        return $reservation;
     }
 
     // ---- 予約の更新処理（ReservationControllerの「edit, update」に該当） ----

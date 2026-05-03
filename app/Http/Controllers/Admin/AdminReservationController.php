@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Http\Requests\ReservationRequests\ReservationRequest;
 use App\Services\Admin\AdminReservationService;
 use App\Models\Reservation;
+
 use Exception;
+
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
 class AdminReservationController extends Controller
@@ -70,8 +73,23 @@ class AdminReservationController extends Controller
 
         try {
             $message = $this->adminReservationService->updateReservationStatus($id, $form['status']);
+
+            Log::info('[admin-reservation] update reservation status', [
+                'admin_user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'updated_status' => $form['status'],
+            ]);
+
             return to_route('admin.reservation.index')->with('success', $message);
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[admin-reservation] update reservation status', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'reservation_id' => $id,
+                'updated_status' => $form['status'],
+                'exception' => $e,
+            ]);
+
             return back()
                 ->with('failure', '処理に失敗しました')
                 ->withInput();

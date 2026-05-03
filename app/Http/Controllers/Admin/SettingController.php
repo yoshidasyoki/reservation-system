@@ -6,7 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Setting;
 use App\Services\Admin\SettingService;
 use App\Http\Requests\Admin\SettingRequest;
+
 use Exception;
+
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
 
 class SettingController extends Controller
 {
@@ -29,10 +33,20 @@ class SettingController extends Controller
 
         try {
             $this->settingService->setApprovalSetting($form, $id);
+
+            Log::info('[admin-setting] update setting', [
+                'admin_user_id' => Auth::id(),
+            ]);
+
             return to_route('admin.setting.index')
                 ->with('success', '変更が完了しました');
         } catch (Exception $e) {
-            dd($e->getMessage());
+            Log::error('[admin-setting] update setting', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'exception' => $e,
+            ]);
+
             return to_route('admin.setting.edit')
                 ->with('failure', '処理に失敗しました');
         }

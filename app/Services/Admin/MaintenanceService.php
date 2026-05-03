@@ -57,7 +57,7 @@ class MaintenanceService
         ];
     }
 
-    public function storeCustomMaintenance(string $userId, array $form): void
+    public function storeCustomMaintenance(string $userId, array $form): MaintenanceRecode
     {
         $maintenanceRecode = new MaintenanceRecode();
 
@@ -70,6 +70,7 @@ class MaintenanceService
         ];
 
         $maintenanceRecode->fill($setData)->save();
+        return $maintenanceRecode;
     }
 
     private function storeNozzleReplace(string $userId): void

@@ -11,6 +11,7 @@ use Exception;
 use UnhandledMatchError;
 
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
 
 
@@ -35,9 +36,21 @@ class MaintenanceController extends Controller
             $resource = $request->query('resource');
             $this->maintenanceService->storeFromChecklist($resource);
 
+            Log::info('[admin-maintenance] store by checklist', [
+                'admin_user_id' => Auth::id(),
+                'resource' => $request->query('resource'),
+            ]);
+
             return to_route('admin.maintenance.checklist')
                 ->with('success', '記録を保存しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[admin-maintenance] store by checklist', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'resource' => $request->query('resource'),
+                'exception' => $e,
+            ]);
+
             return to_route('admin.maintenance.checklist')
                 ->with('failure', '処理に失敗しました');
         }
@@ -74,10 +87,22 @@ class MaintenanceController extends Controller
         $form = $request->validated();
 
         try {
-            $this->maintenanceService->storeCustomMaintenance(Auth::id(), $form);
+            $maintenanceRecode = $this->maintenanceService->storeCustomMaintenance(Auth::id(), $form);
+
+            Log::info('[admin-maiantenance] store by form', [
+                'admin_user_id' => Auth::id(),
+                'maintenance_recode_id' => $maintenanceRecode->id,
+            ]);
+
             return to_route('admin.maintenance.checklist')
                 ->with('success', '記録を保存しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[admin-maiantenance] store by form', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'exception' => $e,
+            ]);
+
             return to_route('admin.maintenance.create')
                 ->with('failure', '処理に失敗しました')
                 ->withInput();
@@ -124,10 +149,22 @@ class MaintenanceController extends Controller
 
         try {
             $maintenanceRecode->update($form);
+
+            Log::info('[admin-maintenance] update maintenance recode', [
+                'admin_user_id' => Auth::id(),
+                'maintenance_recode_id' => $id,
+            ]);
+
             return to_route('admin.maintenance.index')
                 ->with('success', '記録を更新しました');
         } catch (Exception $e) {
-            dd($e->getMessage());
+            Log::error('[admin-maintenance] update maintenance recode', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'maintenance_recode_id' => $id,
+                'exception' => $e,
+            ]);
+
             return to_route('admin.maintenance.edit', ['maintenance' => $id])
                 ->with('failure', '処理に失敗しました')
                 ->withInput();
@@ -139,8 +176,26 @@ class MaintenanceController extends Controller
      */
     public function destroy(string $id)
     {
-        MaintenanceRecode::findOrFail($id)->delete();
-        return to_route('admin.maintenance.index')
-            ->with('success', '記録を削除しました');
+        try {
+            MaintenanceRecode::findOrFail($id)->delete();
+
+            Log::info('[admin-maintenance] delete maintenance recode', [
+                'admin_user_id' => Auth::id(),
+                'maintenance_recode_id' => $id,
+            ]);
+
+            return to_route('admin.maintenance.index')
+                ->with('success', '記録を削除しました');
+        } catch (Exception $e) {
+            Log::error('[admin-maintenance] delete maintenance recode', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'maintenance_recode_id' => $id,
+                'exception' => $e,
+            ]);
+
+            return to_route('admin.maintenance.index')
+                ->with('failure', '処理に失敗しました');
+        }
     }
 }

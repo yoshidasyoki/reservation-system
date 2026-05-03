@@ -2,9 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Http\Request;
-
 use App\Http\Requests\UserRequests\CreateRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
@@ -14,6 +11,10 @@ use Exception;
 use UnhandledMatchError;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use App\Exceptions\FormErrorMsgException;
+
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 
 class UserController extends Controller
 {
@@ -45,10 +46,19 @@ class UserController extends Controller
         $form = $request->validated();
 
         try {
-            $this->userService->store($form);
+            $user = $this->userService->store($form);
+
+            Log::info('[user] create new user', [
+                'create_user_id' => $user->id,
+            ]);
+
             return to_route('login')
                 ->with('success', '登録が完了しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[user] create new user', [
+                'exception' => $e
+            ]);
+
             return back()
                 ->with('failure', '処理に失敗しました')
                 ->withInput();
@@ -96,16 +106,35 @@ class UserController extends Controller
 
         try {
             $this->userService->update($request->query('resource'), $form, $user);
+
+            Log::info('[user] update user', [
+                'user_id' => $id,
+                'resource' => $request->query('resource'),
+            ]);
+
             return to_route('user.show', $id)->with('success', '更新しました');
-        } catch (UnhandledMatchError) {
+        } catch (UnhandledMatchError $e) {
+
+            Log::error('[user] update user by invalid request parameter', [
+                'user_id' => $id,
+                'resource' => $request->query('resource'),
+                'exception' => $e
+            ]);
+
             return back()
-                ->with('failure', '不正なリクエストです')
+                ->with('failure', '無効なリクエストです')
                 ->withInput();
         } catch (FormErrorMsgException $e) {
             return back()
                 ->withErrors([$e->getName() => $e->getMessage()])
                 ->withInput();
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[user] update user', [
+                'resource' => $request->query('resource'),
+                'user_id' => $id,
+                'exception' => $e
+            ]);
+
             return back()
                 ->with('failure', '処理に失敗しました')
                 ->withInput();

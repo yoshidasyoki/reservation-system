@@ -66,6 +66,7 @@ export class CalendarManager {
 
         const response = await fetch(`/reservation/fetch?start=${start}&end=${end}`);
         const reservationsJson = await response.json();
+        console.log(reservationsJson);
 
         const result = reservationsJson
           .map(reservationJson => {

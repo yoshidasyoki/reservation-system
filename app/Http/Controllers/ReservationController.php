@@ -11,6 +11,7 @@ use App\Models\Reservation;
 use App\Exceptions\OverlappingReservationException;
 use Exception;
 
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Http\Request;
@@ -25,7 +26,17 @@ class ReservationController extends Controller
     public function fetchReservations(FetchRequest $request)
     {
         $queryParams = $request->validated();
-        return $this->reservationService->fetchReservations($queryParams['start'], $queryParams['end']);
+
+        try {
+            return $this->reservationService->fetchReservations($queryParams['start'], $queryParams['end']);
+        } catch (Exception $e) {
+            Log::error('[reservation] fetch reservation', [
+                'user_id' => Auth::id(),
+                'start' => $queryParams['start'],
+                'end' => $queryParams['end'],
+                'exception' => $e,
+            ]);
+        }
     }
 
     /**
@@ -60,11 +71,32 @@ class ReservationController extends Controller
         }
 
         try {
-            $this->reservationService->store($form);
+            $reservation = $this->reservationService->store($form);
+
+            Log::info('[reservation] create new reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $reservation->id,
+                'start' => $form['start'],
+                'end' => $form['end'],
+            ]);
+
             return to_route('home')->with('success', '処理が完了しました');
         } catch (OverlappingReservationException) {
+            Log::warning('[reservation] create overlapping reservation', [
+                'user_id' => Auth::id(),
+                'start' => $form['start'],
+                'end' => $form['end'],
+            ]);
+
             return to_route('reservation.create')->with('failure', '既に予約が入っています')->withInput();
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[reservation] create new reservation', [
+                'user_id' => Auth::id(),
+                'start' => $form['start'],
+                'end' => $form['end'],
+                'exception' => $e,
+            ]);
+
             return back()->with('failure', '処理に失敗しました')->withInput();
         }
     }
@@ -99,10 +131,33 @@ class ReservationController extends Controller
 
         try {
             $this->reservationService->update($form, $id);
+
+            Log::info('[reservation] update reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'start' => $form['start'],
+                'end' => $form['end'],
+            ]);
+
             return to_route('reservation.index')->with('success', '変更が完了しました');
         } catch (OverlappingReservationException) {
+            Log::warning('[reservation] update overlapping reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'start' => $form['start'],
+                'end' => $form['end'],
+            ]);
+
             return to_route('reservation.edit', $id)->with('failure', '既に予約が入っています')->withInput();
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[reservation] update reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'start' => $form['start'],
+                'end' => $form['end'],
+                'exception' => $e,
+            ]);
+
             return to_route('reservation.edit', $id)->with('failure', '処理に失敗しました')->withInput();
         }
     }
@@ -117,8 +172,24 @@ class ReservationController extends Controller
 
         try {
             $reservation->delete();
+
+            Log::info('[reservation] cancel reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'start' => $reservation->start,
+                'end' => $reservation->end,
+            ]);
+
             return to_route('reservation.index')->with('success', '取消が完了しました');
-        } catch (Exception) {
+        } catch (Exception $e) {
+            Log::error('[reservation] cancel reservation', [
+                'user_id' => Auth::id(),
+                'reservation_id' => $id,
+                'start' => $reservation->start,
+                'end' => $reservation->end,
+                'exception' => $e,
+            ]);
+
             return back()->with('failure', '処理に失敗しました');
         }
     }

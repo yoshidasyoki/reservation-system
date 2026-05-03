@@ -10,12 +10,13 @@ use Illuminate\Support\Facades\Hash;
 
 class UserService
 {
-    public function store(array $form): void
+    public function store(array $form): User
     {
         $form['password'] = Hash::make($form['password']);
 
         $user = new User();
         $user->fill($form)->save();
+        return $user;
     }
 
     public function update(string $resource, array $form, User $user): void

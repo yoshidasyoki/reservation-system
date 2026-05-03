@@ -8,9 +8,9 @@ use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Services\Admin\AdminUserService;
 use App\Models\User;
 use App\Exceptions\FormErrorMsgException;
-
+use Exception;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 
 class AdminUserController extends Controller
@@ -76,12 +76,41 @@ class AdminUserController extends Controller
 
         try {
             $this->adminUserService->updateRole($user, $form);
+
+            Log::info('[admin-user] update user role', [
+                'admin_user_id' => Auth::id(),
+                'target_user_id' => $user->id,
+                'updated_role' => $form['role'],
+            ]);
+
             return to_route('admin.user.index')
                 ->with('success', '更新が完了しました。');
         } catch (FormErrorMsgException $e) {
+            Log::warning('[admin-user] update user role', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+                'updated_role' => $form['role'],
+                'exception' => $e->getMessage(),
+            ]);
+
             return to_route('admin.user.edit', ['user' => $id])
                 ->with('failure', '登録に失敗しました')
                 ->withErrors([$e->getName() => $e->getMessage()])
+                ->withInput();
+        } catch (Exception $e) {
+            Log::error('[admin-user] update user role', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+                'updated_role' => $form['role'],
+                'exception' => $e,
+            ]);
+
+            return to_route('admin.user.edit', ['user' => $id])
+                ->with('failure', '登録に失敗しました')
                 ->withInput();
         }
     }

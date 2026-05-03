@@ -23,7 +23,7 @@ class AdminUserService
         return $myUser->union($otherUsers)->paginate(10);
     }
 
-    public function updateRole(User $user, array $form)
+    public function updateRole(User $user, array $form): void
     {
         // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         DB::transaction(function () use ($form, $user) {
