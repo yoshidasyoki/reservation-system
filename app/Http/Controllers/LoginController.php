@@ -2,10 +2,6 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Hash;
-
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
@@ -13,6 +9,11 @@ use App\Services\LoginService;
 
 use Exception;
 use App\Exceptions\FormErrorMsgException;
+use Illuminate\Http\Request;
+
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 
 class LoginController extends Controller
 {
@@ -80,7 +81,10 @@ class LoginController extends Controller
 
         } catch(FormErrorMsgException $e) {
             return to_route('login.reset')->withErrors([$e->getName() => $e->getMessage()])->withInput();
-        } catch(Exception) {
+        } catch(Exception $e) {
+            Log::error('[login] password reset', [
+                'exception' => $e,
+            ]);
             return to_route('login.reset')->with('failure', '処理に失敗しました')->withInput();
         }
     }

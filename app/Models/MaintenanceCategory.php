@@ -11,4 +11,8 @@ class MaintenanceCategory extends Model
     ];
 
     public $timestamps = false;
+
+    protected $casts = [
+        'is_auto_check' => 'boolean',
+    ];
 }
