@@ -108,7 +108,7 @@ class ReservationService
     {
         $start = Carbon::parse($formStart);
         $end = Carbon::parse($formEnd);
-        $setting = Setting::findOrFail(1);
+        $setting = Setting::where('is_selected', true)->first();
 
         // 初期値は設定が承認制であるとして扱う
         $isAutoApproval = false;

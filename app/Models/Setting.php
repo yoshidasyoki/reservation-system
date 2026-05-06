@@ -14,4 +14,9 @@ class Setting extends Model
     ];
 
     public $timestamps = false;
+
+    protected $casts = [
+        'is_selected' => 'boolean',
+        'is_auto_approval' => 'boolean',
+    ];
 }

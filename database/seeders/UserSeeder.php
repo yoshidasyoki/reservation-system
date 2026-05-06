@@ -16,9 +16,9 @@ class UserSeeder extends Seeder
     public function run(): void
     {
         User::insert([
-            'name' => 'master user',
-            'password' => Hash::make('masteruser'),
-            'email' => 'masteruser@mail',
+            'name' => env('MASTER_NAME'),
+            'password' => Hash::make(env('MASTER_PASSWORD')),
+            'email' => env('MASTER_EMAIL'),
             'role' => 'master',
             'group' => 'master',
             'created_at' => now(),

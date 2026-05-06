@@ -5,7 +5,7 @@
 
 @section('card-content')
 
-    <form action="{{ route('login.regenerate') }}" method="POST" class="text-sm text-gray-600 my-6 space-y-3" method="POST">
+    <form action="{{ route('login.regenerate', ['resource' => 'password-reset']) }}" class="text-sm text-gray-600 my-6 space-y-3" method="POST">
         @csrf
         @method('PATCH')
 

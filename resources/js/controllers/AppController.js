@@ -1,7 +1,7 @@
-import { CalendarManager } from '../views/CalendarManager.js';
-import { Confirm } from '../views/Confirm.js';
-import { ClipboardCopy } from '../views/ClipboardCopy.js';
-import { InputToggleManager } from '../views/InputToggleManager.js';
+import { CalendarManager } from '../parts/CalendarManager.js';
+import { Confirm } from '../parts/Confirm.js';
+import { ClipboardCopy } from '../parts/ClipboardCopy.js';
+import { InputToggleManager } from '../parts/InputToggleManager.js';
 
 export class AppController {
   constructor() {
