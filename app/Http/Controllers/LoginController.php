@@ -28,19 +28,25 @@ class LoginController extends Controller
     {
         $form = $request->validated();
 
-        if ($this->loginService->attemptAuth($form)) {
-            // 仮パスワード発行後に思い出してログインできた場合は安全性のため仮パスワードは破棄する
-            $user = User::where('email', $form['email'])->first();
-            $user->update(['temp_pass' => null]);
+        try {
+            if ($this->loginService->attemptAuth($form)) {
+                // 仮パスワード発行後に思い出してログインできた場合は安全性のため仮パスワードは破棄する
+                $user = User::where('email', $form['email'])->first();
+                $user->update(['temp_pass' => null]);
 
-            $request->session()->regenerate();
-            return redirect()->intended(route('home'))
-                ->with('success', 'ログインに成功しました');
+                $request->session()->regenerate();
+                return redirect()->intended(route('home'))
+                    ->with('success', 'ログインに成功しました');
+            }
+
+            return redirect()->route('login')->withErrors([
+                'login' => 'メールアドレスまたはパスワードに誤りがあります'
+            ])->withInput();
+        } catch (Exception $e) {
+            Log::error('[login] auth process', [
+                'exception' => $e,
+            ]);
         }
-
-        return redirect()->route('login')->withErrors([
-            'login' => 'メールアドレスまたはパスワードに誤りがあります'
-        ])->withInput();
     }
 
     public function logout(Request $request)
