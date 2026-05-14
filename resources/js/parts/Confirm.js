@@ -16,6 +16,10 @@ export class Confirm {
       {
         elsName: '.js-recode-confirm',
         message: '記録を保存します。よろしいでしょうか？',
+      },
+      {
+        elsName: '.js-disable-account-confirm',
+        message: 'アカウントを無効化します。よろしいでしょうか？'
       }
     ];
   }
