@@ -60,7 +60,7 @@ class AdminUserController extends Controller
     public function edit(string $id)
     {
         $user = User::findOrFail($id);
-        $this->authorize('adminUpdate', $user);
+        $this->authorize('changeRole', $user);
 
         return view('admin.user.edit', ['user' => $user]);
     }
@@ -74,7 +74,7 @@ class AdminUserController extends Controller
 
         // 管理人(adminアカウントは除く)が0人にならないように自分の権限は操作不能に制御
         $user = User::findOrfail($id);
-        $this->authorize('adminUpdate', $user);
+        $this->authorize('changeRole', $user);
 
         try {
             $this->adminUserService->updateRole($user, $form);
@@ -122,17 +122,48 @@ class AdminUserController extends Controller
      */
     public function destroy(string $id)
     {
-        //
+        $user = User::findOrfail($id);
+        $this->authorize('disableAccount', $user);
+
+        try {
+            $user->delete();
+            return to_route('admin.user.index')
+                ->with('success', '無効化が完了しました');
+        } catch (Exception $e) {
+            Log::error('[admin-user] account disable', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+                'exception' => $e,
+            ]);
+
+            return to_route('admin.user.index')
+                ->with('failure', '処理に失敗しました');
+        }
     }
 
     public function reset(string $id)
     {
         $user = User::findOrFail($id);
-        $tempPass = $this->adminUserService->createTempPass($user);
 
-        return view('admin.user.reset', [
-            'user' => $user,
-            'tempPass' => $tempPass,
-        ]);
+        try{
+            $tempPass = $this->adminUserService->createTempPass($user);
+            return view('admin.user.reset', [
+                'user' => $user,
+                'tempPass' => $tempPass,
+            ]);
+        } catch (Exception $e) {
+            Log::error('[admin-user] password reset', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+                'exception' => $e,
+            ]);
+
+            return to_route('admin.user.edit', $user->id)
+                ->with('failure', '処理に失敗しました');
+        }
     }
 }

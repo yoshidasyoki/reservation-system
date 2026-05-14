@@ -15,12 +15,12 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained();
             $table->string('title', 30);
-            $table->timestamp('start');
-            $table->timestamp('end');
+            $table->timestamp('start')->index();
+            $table->timestamp('end')->index();
             $table->boolean('is_maintenance')->default(false);
             $table->unsignedInteger('run_time');
             $table->text('comment')->nullable();
-            $table->string('status');
+            $table->string('status', 30);
             $table->timestamps();
             $table->softDeletes();
         });

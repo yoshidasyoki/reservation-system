@@ -257,6 +257,44 @@ class UserTest extends TestCase
         ]);
     }
 
+    // マスターユーザを除く、自分以外のアカウントは無効化できることを確認
+    public function test_disable_user_account(): void
+    {
+        $user = $this->createUser(self::USER);
+        $admin = $this->createUser(self::ADMIN);
+
+        $this->actingAs($admin);
+        $response = $this->delete(route('admin.user.destroy', $user->id));
+
+        $response->assertRedirect(route('admin.user.index'));
+        $this->assertSoftDeleted($user);
+    }
+
+    // 自分の管理者アカウントは無効化できないことを確認
+    public function test_cannot_disable_my_admin_account(): void
+    {
+        $admin = $this->createUser(self::ADMIN);
+
+        $this->actingAs($admin);
+        $response = $this->delete(route('admin.user.destroy', $admin->id));
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas($admin);
+    }
+
+    // マスターユーザのアカウントは無効化できないことを確認
+    public function test_cannot_disable_master_account(): void
+    {
+        $master = $this->createUser(self::MASTER);
+        $admin = $this->createUser(self::ADMIN);
+
+        $this->actingAs($admin);
+        $response = $this->delete(route('admin.user.destroy', $master->id));
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas($master);
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'user',

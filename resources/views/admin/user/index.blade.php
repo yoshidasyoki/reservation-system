@@ -61,6 +61,14 @@
                                                 <i class="fa-regular fa-pen-to-square cursor-pointer"></i>
                                             </button>
                                         </form>
+
+                                        <form action="{{ route('admin.user.destroy', $user->id) }}" method="POST">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="js-disable-account-confirm cursor-pointer">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
                                     @endif
                                 </span>
 

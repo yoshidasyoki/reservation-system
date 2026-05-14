@@ -7,6 +7,7 @@ use App\Exceptions\FormErrorMsgException;
 
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -25,7 +26,10 @@ class AdminUserService
 
     public function updateRole(User $user, array $form): void
     {
-        // DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        // 分離レベルを変更するとテスト時のみエラーとなる
+        if (!App::environment('testing')) {
+            DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
+        }
         DB::transaction(function () use ($form, $user) {
             $user->update($form);
             $hasAdminAccount = User::where('role', 'admin')->exists();

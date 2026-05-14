@@ -17,7 +17,7 @@ return new class extends Migration
             $table->foreignId('maintenance_category_id')->constrained();
             $table->string('title', 30);
             $table->text('comment')->nullable();
-            $table->timestamp('maintenance_date');
+            $table->timestamp('maintenance_date')->index();
             $table->timestamps();
             $table->softDeletes();
         });

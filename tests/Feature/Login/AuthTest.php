@@ -4,6 +4,7 @@ namespace Tests\Feature\Login;
 
 use App\Models\User;
 
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
@@ -28,8 +29,10 @@ class AuthTest extends TestCase
     public function test_success_login_authentication(): void
     {
         $user = $this->createUser();
-
-        $response = $this->auth($this::TEST_USER['email'], $this::TEST_USER['password']);
+        $response = $this->post(route('login'), [
+            'email' => $this::TEST_USER['email'],
+            'password' => $this::TEST_USER['password'],
+        ]);
 
         $response->assertRedirect(route('home'));
         $response->assertSessionHas('success', 'ログインに成功しました');
@@ -40,8 +43,10 @@ class AuthTest extends TestCase
     public function test_authentication_failure_because_of_unmatched_email(): void
     {
         $this->createUser();
-
-        $response = $this->auth('invalid@email', $this::TEST_USER['password']);
+        $response = $this->post(route('login'), [
+            'email' => 'invalid@email',
+            'password' => $this::TEST_USER['email'],
+        ]);
 
         $response->assertRedirect(route('login'));
         $this->assertGuest();
@@ -51,8 +56,11 @@ class AuthTest extends TestCase
     public function test_authentication_failure_because_of_unmatched_password(): void
     {
         $this->createUser();
+        $response = $this->post(route('login'), [
+            'email' => $this::TEST_USER['email'],
+            'password' => 'invalidpass',
+        ]);
 
-        $response = $this->auth($this::TEST_USER['email'], 'invalidpass');
         $response->assertRedirect(route('login'));
         $this->assertGuest();
     }
@@ -76,6 +84,21 @@ class AuthTest extends TestCase
         $response->assertRedirect(route('home'));
     }
 
+    // 無効化されたアカウントはログインできないことを確認
+    public function test_disabled_account_cannot_login(): void
+    {
+        $user = $this->createUser();
+        $user->delete();
+
+        $response = $this->post(route('login'), [
+            'email' => $user->email,
+            'password' => self::TEST_USER['password'],
+        ]);
+
+        $response->assertRedirect(route('login'));
+        $this->assertGuest();
+    }
+
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const TEST_USER = [
         'name' => 'testuser',
@@ -91,14 +114,6 @@ class AuthTest extends TestCase
             'email' => $this::TEST_USER['email'],
             'password' => Hash::make($this::TEST_USER['password']),
             'group' => $this::TEST_USER['group'],
-        ]);
-    }
-
-    private function auth(string $email, string $password)
-    {
-        return $this->post('/login', [
-            'email' => $email,
-            'password' => $password,
         ]);
     }
 }
