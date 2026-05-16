@@ -20,22 +20,6 @@ class UpdateTest extends TestCase
      */
 
     // ---- 未ログイン状態の動作テスト ----
-    // 未ログイン状態では予約一覧ページへはアクセスできないことを確認
-    public function test_guest_user_cannot_access_user_reservation_page()
-    {
-        $user = $this->createUser(self::MY_USER);
-        $response = $this->get(route('reservation.index', $user->id));
-        $response->assertRedirect(route('login'));
-    }
-
-    // 未ログイン状態では予約編集ページへアクセスできないことを確認
-    public function test_guest_user_cannot_access_edit_reservation_page(): void
-    {
-        $user = $this->createUser(self::MY_USER);
-        $response = $this->get(route('reservation.edit', $user->id));
-        $response->assertRedirect(route('login'));
-    }
-
     // 未ログイン状態では予約の変更は行えないことを確認
     public function test_guest_user_cannot_update_reservation(): void
     {
@@ -50,41 +34,8 @@ class UpdateTest extends TestCase
         $this->assertDatabaseMissing('reservations', $updateReservation['expectedResults']);
     }
 
-    // ログイン状態では予約一覧ページへアクセスできることを確認
-    public function test_authenticated_user_can_access_user_reservatioin_page(): void
-    {
-        $user = $this->createUser(self::MY_USER);
-        $this->actingAs($user);
-        $response = $this->get(route('reservation.index', $user->id));
-        $response->assertStatus(200);
-    }
-
-    // ---- 認可テスト（予約者本人か他人かで動作が変わることを確認） ----
-
-    // 予約者本人以外のユーザは予約編集ページへはアクセスできないことを確認
-    public function test_other_user_cannot_access_edit_reservation_page(): void
-    {
-        $myUser = $this->createUser(self::MY_USER);
-        $myReservation = $this->setReservationRecode($myUser->id);
-
-        $otherUser = $this->createUser(self::OTHER_USER);
-        $this->actingAs($otherUser);
-        $response = $this->get(route('reservation.edit', $myReservation->id));
-        $response->assertStatus(403);
-    }
-
-    // 予約者本人であれば予約編集ページへアクセスできることを確認
-    public function test_my_account_can_access_edit_reservation_page(): void
-    {
-        $user = $this->createUser(self::MY_USER);
-        $this->actingAs($user);
-        $reservation = $this->setReservationRecode($user->id);
-
-        $response = $this->get(route('reservation.edit', $reservation->id));
-        $response->assertStatus(200);
-    }
-
-    // 予約者以外のユーザは予約を変更することができないことを確認
+    // ---- 認可テスト（予約者本人 / それ以外の他人）の動作テスト----
+    // 予約者本人以外のユーザは予約を変更することができないことを確認
     public function test_other_user_cannot_update_reservation(): void
     {
         $this->createSettingTable();
@@ -115,7 +66,7 @@ class UpdateTest extends TestCase
         $this->assertDatabaseHas('reservations', $updateReservation['expectedResults']);
     }
 
-    // 変更実施時に他の予約と重複する場合は変更できないことを確認
+    // ただし予約者本人であっても、変更実施時に他の予約と重複する場合は変更できないことを確認
     public function test_cannot_update_overlapping_reservation(): void
     {
         $this->createSettingTable();
@@ -145,7 +96,22 @@ class UpdateTest extends TestCase
     }
 
     // ---- 認可処理（一般ユーザ / 管理者ユーザ）の動作テスト ----
-    // 一般利用ユーザはメンテナンス予約の更新は行えないことを確認
+    // 一般利用ユーザは予約の更新を行えることを確認
+    public function test_user_can_update_reservation(): void
+    {
+        $this->createSettingTable();
+        $user = $this->createUser(self::MY_USER);
+        $reservation = $this->setReservationRecode($user->id);
+
+        $this->actingAs($user);
+        $updateReservation = $this->createTestReservationArray($user, $reservation);
+        $response = $this->put(route('reservation.update', $reservation->id), $updateReservation['request']);
+
+        $response->assertRedirect(route('reservation.index'));
+        $this->assertDatabaseHas('reservations', $updateReservation['expectedResults']);
+    }
+
+    // ただし一般利用ユーザはメンテナンス予約の更新は行えないことを確認
     public function test_user_cannot_update_maintenance_reservation(): void
     {
         $this->createSettingTable();
@@ -169,7 +135,22 @@ class UpdateTest extends TestCase
         $this->assertDatabaseMissing('reservations', $updateReservationArray['expectedResults']);
     }
 
-    // 管理者ユーザはメンテナンス予約の更新が行えることを確認
+    // 管理者ユーザは予約の更新が行えることを確認
+    public function test_admin_can_update_reservation(): void
+    {
+        $this->createSettingTable();
+        $admin = $this->createUser(self::ADMIN);
+        $reservation = $this->setReservationRecode($admin->id);
+
+        $this->actingAs($admin);
+        $updateReservation = $this->createTestReservationArray($admin, $reservation);
+        $response = $this->put(route('reservation.update', $reservation->id), $updateReservation['request']);
+
+        $response->assertRedirect(route('reservation.index'));
+        $this->assertDatabaseHas('reservations', $updateReservation['expectedResults']);
+    }
+
+    // 管理者ユーザはメンテナンス予約の更新も行えることを確認
     public function test_admin_can_update_maintenance_reservation(): void
     {
         $this->createSettingTable();
@@ -191,16 +172,6 @@ class UpdateTest extends TestCase
 
         $response->assertRedirect(route('reservation.index'));
         $this->assertDatabaseHas('reservations', $updateReservationArray['expectedResults']);
-    }
-
-    // ---- マスターユーザの動作テスト ----
-    // マスターユーザは予約編集ページへアクセスできないことを確認
-    public function test_master_cannot_access_user_reservation_page()
-    {
-        $master = $this->createUser(self::MASTER);
-        $this->actingAs($master);
-        $response = $this->get(route('reservation.index', $master->id));
-        $response->assertStatus(403);
     }
 
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----

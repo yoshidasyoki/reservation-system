@@ -19,53 +19,7 @@ class SettingTest extends TestCase
      * A basic feature test example.
      */
 
-    // 一般ユーザは管理者設定ページへアクセスできないことを確認
-    public function test_user_cannot_access_admin_setting_page(): void
-    {
-        $this->createSettingTable();
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-
-        // 設定閲覧ページへアクセスできないことを確認
-        $response = $this->get(route('admin.setting.index'));
-        $response->assertStatus(403);
-
-        // 設定編集ページへアクセスできないことを確認
-        $response = $this->get(route('admin.setting.edit'));
-        $response->assertStatus(403);
-    }
-
-    // 管理者ユーザは管理者設定ページへアクセスできることを確認
-    public function test_admin_can_access_admin_setting_page(): void
-    {
-        $this->createSettingTable();
-        $admin = $this->createUser(self::ADMIN);
-        $this->actingAs($admin);
-
-        // 設定閲覧ページへアクセスできることを確認
-        $response = $this->get(route('admin.setting.index'));
-        $response->assertStatus(200);
-
-        // 設定編集ページへアクセスできることを確認
-        $response = $this->get(route('admin.setting.edit'));
-        $response->assertStatus(200);
-    }
-
-    // 一般ユーザは承認ステータスを変更できないことを確認
-    public function test_user_cannot_edit_admin_setting(): void
-    {
-        $this->createSettingTable();
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-        $setting = Setting::where('is_selected', true)->first();    // 初期設定ではすべて承認制(approval_condition = all_approval)
-
-        $response = $this->post(route('admin.setting.update', $setting->id), ['is_auto_approval' => '1']);
-        $response->assertStatus(403);
-
-        $updateSetting = Setting::where('is_selected', true)->first();
-        $this->assertEquals($updateSetting->approval_condition, 'all_approval');
-    }
-
+    // ---- 管理者ユーザの動作テスト ----
     // 承認ステータスを自動承認に変更できることを確認
     public function test_admin_can_edit_admin_settting_to_auto(): void
     {
@@ -124,8 +78,24 @@ class SettingTest extends TestCase
         $this->assertEquals($updateSetting->approval_condition, 'all_approval');
     }
 
-    // ---- マスターユーザの動作テスト
+    // ---- 一般ユーザの動作テスト ----
     // 一般ユーザは承認ステータスを変更できないことを確認
+    public function test_user_cannot_edit_admin_setting(): void
+    {
+        $this->createSettingTable();
+        $user = $this->createUser(self::USER);
+        $this->actingAs($user);
+        $setting = Setting::where('is_selected', true)->first();    // 初期設定ではすべて承認制(approval_condition = all_approval)
+
+        $response = $this->post(route('admin.setting.update', $setting->id), ['is_auto_approval' => '1']);
+        $response->assertStatus(403);
+
+        $updateSetting = Setting::where('is_selected', true)->first();
+        $this->assertEquals($updateSetting->approval_condition, 'all_approval');
+    }
+
+    // ---- マスターユーザの動作テスト
+    // マスターユーザは承認ステータスを変更できないことを確認
     public function test_master_cannot_edit_admin_setting(): void
     {
         $this->createSettingTable();

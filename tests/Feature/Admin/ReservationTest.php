@@ -18,22 +18,7 @@ class ReservationTest extends TestCase
      * A basic feature test example.
      */
 
-    // 一般ユーザは予約管理ページへアクセスできないことを確認
-    public function test_user_cannot_access_admin_reservation_page(): void
-    {
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-        $reservation = $this->setReservationRecode($user->id);
-
-        // 管理者用予約一覧ページへアクセスできないことを確認
-        $response = $this->get(route('admin.reservation.index'));
-        $response->assertStatus(403);
-
-        // 承認ステータス編集ページへアクセスできないことを確認
-        $response = $this->get(route('admin.reservation.edit', $reservation->id));
-        $response->assertStatus(403);
-    }
-
+    // ---- 管理者ユーザの動作テスト ----
     // 管理者は予約管理ページへアクセスできることを確認
     public function test_admin_can_access_admin_reservation(): void
     {
@@ -48,25 +33,6 @@ class ReservationTest extends TestCase
         // 承認ステータス編集ページへアクセスできることを確認
         $response = $this->get(route('admin.reservation.edit', $reservation->id));
         $response->assertStatus(200);
-    }
-
-    // 一般ユーザは承認ステータスを変更できないことを確認
-    public function test_user_cannot_set_reservation_approval_status(): void
-    {
-        $this->createSettingTable();
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-        $reservation = $this->setReservationRecode($user->id, ['status' => 'pending']);
-
-        $response = $this->patch(route('admin.reservation.update', $reservation->id), [
-            'status' => 'approved',
-        ]);
-
-        $response->assertStatus(403);
-        $this->assertDatabaseHas('reservations', [
-            'id' => $reservation->id,
-            'status' => 'pending',
-        ]);
     }
 
     // 管理者は承認ステータスを変更できることを確認
@@ -85,6 +51,42 @@ class ReservationTest extends TestCase
         $this->assertDatabaseHas('reservations', [
             'id' => $reservation->id,
             'status' => 'approved',
+        ]);
+    }
+
+    // ---- 一般ユーザの動作テスト ----
+    // 一般ユーザは予約管理ページへアクセスできないことを確認
+    public function test_user_cannot_access_admin_reservation_page(): void
+    {
+        $user = $this->createUser(self::USER);
+        $this->actingAs($user);
+        $reservation = $this->setReservationRecode($user->id);
+
+        // 管理者用予約一覧ページへアクセスできないことを確認
+        $response = $this->get(route('admin.reservation.index'));
+        $response->assertStatus(403);
+
+        // 承認ステータス編集ページへアクセスできないことを確認
+        $response = $this->get(route('admin.reservation.edit', $reservation->id));
+        $response->assertStatus(403);
+    }
+
+    // 一般ユーザは承認ステータスを変更できないことを確認
+    public function test_user_cannot_set_reservation_approval_status(): void
+    {
+        $this->createSettingTable();
+        $user = $this->createUser(self::USER);
+        $this->actingAs($user);
+        $reservation = $this->setReservationRecode($user->id, ['status' => 'pending']);
+
+        $response = $this->patch(route('admin.reservation.update', $reservation->id), [
+            'status' => 'approved',
+        ]);
+
+        $response->assertStatus(403);
+        $this->assertDatabaseHas('reservations', [
+            'id' => $reservation->id,
+            'status' => 'pending',
         ]);
     }
 

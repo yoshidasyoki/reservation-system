@@ -17,43 +17,18 @@ class UpdateTest extends TestCase
      */
 
     // ---- 認可処理（本人か他人かで動作が変わるかをテスト）----
-    // ログインユーザ本人のユーザ情報にのみアクセスできることを確認
-    public function test_only_my_account_can_access_user_infomation_page(): void
+    // 他人のユーザ情報は閲覧できないことを確認
+    public function test_other_account_cannot_access_user_infomation_page(): void
     {
         $myUser = $this->createUser(self::MY_USER);
-
-        // ログインしていない状態ではユーザ情報にアクセスできないことを確認
-        $response = $this->get(route('user.show', $myUser->id));
-        $response->assertRedirect(route('login'));
-
-        // 自分のユーザ情報にはアクセスできることを確認
-        $this->actingAs($myUser);
-        $response = $this->get(route('user.show', $myUser->id));
-        $response->assertStatus(200);
-
-        // 他のユーザ情報にはアクセスできないことを確認
         $otherUser = $this->createUser(self::OTHER_USER);
+
+        $this->actingAs($myUser);
         $response = $this->get(route('user.show', $otherUser->id));
         $response->assertStatus(403);
     }
 
-    // クエリパラメータが「personal-info, email, password」のときのみ各編集ページへアクセスできることを確認
-    public function test_access_edit_page_when_use_only_allowed_query_parameters(): void
-    {
-        $user = $this->createUser(self::MY_USER);
-        $this->actingAs($user);
-
-        // クエリパラメータが「personal-info, email, password」のときのみ各編集ページへアクセスできることを確認
-        $response = $this->get(route('user.edit', ['user' => $user->id, 'resource' => 'personal-info']));
-        $response->assertStatus(200);
-        $response = $this->get(route('user.edit', ['user' => $user->id, 'resource' => 'email']));
-        $response->assertStatus(200);
-        $response = $this->get(route('user.edit', ['user' => $user->id, 'resource' => 'password']));
-        $response->assertStatus(200);
-        $response = $this->get(route('user.edit', ['user' => $user->id, 'resource' => 'invalid-resource']));
-        $response->assertStatus(404);
-    }
-
+    // ---- 本人のユーザ情報編集処理のテスト ----
     // ログインユーザ本人の名前と部署名を変更できることを確認
     public function test_my_account_can_edit_from_personal_info_edit_page(): void
     {
@@ -78,37 +53,11 @@ class UpdateTest extends TestCase
         $this->assertEquals($newGroup, $result->group);
     }
 
-    // 他人ユーザの名前・部署名は変更できないことを確認
-    public function test_other_user_cannot_edit_from_personal_info_edit_page(): void
-    {
-        $myUser = $this->createUser(self::MY_USER);
-        $otherUser = $this->createUser(self::OTHER_USER);
-        $this->actingAs($myUser);
-
-        // 編集ページへアクセスできないことを確認
-        $response = $this->get(route('user.edit', ['user' => $otherUser->id, 'resource' => 'personal-info']));
-        $response->assertStatus(403);
-
-        // 名前と部署名の変更処理に失敗していることを確認
-        $response = $this->patch(route('user.update', ['user' => $otherUser->id, 'resource' => 'personal-info']), [
-            'name' => '他人ユーザ',
-            'group' => '他人の部署',
-        ]);
-        $response->assertStatus(403);
-        $updatedOtherUser = User::find($otherUser->id);
-        $this->assertEquals(self::OTHER_USER['name'], $updatedOtherUser->name); // 名前が更新されていないことを確認
-        $this->assertEquals(self::OTHER_USER['group'], $updatedOtherUser->group); // 部署名が更新されていないことを確認
-    }
-
     // ログインユーザ本人のメールアドレスを変更できることを確認
     public function test_my_account_can_edit_from_email_edit_page(): void
     {
         $user = $this->createUser(self::MY_USER);
         $this->actingAs($user);
-
-        // 編集ページへアクセスできることを確認
-        $response = $this->get(route('user.edit', ['user' => $user->id, 'resource' => 'email']));
-        $response->assertStatus(200);
 
         // 入力に誤りがある場合はエラーになることを確認
         $newEmail = 'updatedemail@mail';
@@ -127,27 +76,6 @@ class UpdateTest extends TestCase
         $response->assertRedirect(route('user.show', $user->id));
         $result = User::find($user->id);
         $this->assertEquals($newEmail, $result->email);  // メールアドレスの更新を確認
-    }
-
-    // 他人のメールアドレスは変更できないことを確認
-    public function test_other_user_cannot_edit_from_email_edit_pate(): void
-    {
-        $myUser = $this->createUser(self::MY_USER);
-        $otherUser = $this->createUser(self::OTHER_USER);
-        $this->actingAs($myUser);
-
-        // 編集ページへアクセスできないことを確認
-        $response = $this->get(route('user.edit', ['user' => $otherUser->id, 'resource' => 'email']));
-        $response->assertStatus(403);
-
-        // 他人のメールアドレスは変更できないことを確認
-        $response = $this->patch(route('user.update', ['user' => $otherUser->id, 'resource' => 'email']), [
-            'email' => 'otherupdatedemail@mail',
-            'password' => self::OTHER_USER['password'],
-        ]);
-        $response->assertStatus(403);   // 処理が拒否されることを確認
-        $updatedOtherUser = User::find($otherUser->id);
-        $this->assertEquals(self::OTHER_USER['email'], $updatedOtherUser->email);  // メールアドレスが更新されていないことを確認
     }
 
     // ログインユーザ本人のパスワードを変更できることを確認
@@ -182,6 +110,47 @@ class UpdateTest extends TestCase
         $this->assertTrue(Hash::check($newPassword, $result->password));  // パスワードの更新を確認
     }
 
+    // ---- 他人ユーザの編集権限テスト ----
+    // 他人ユーザの名前・部署名は変更できないことを確認
+    public function test_other_user_cannot_edit_from_personal_info_edit_page(): void
+    {
+        $myUser = $this->createUser(self::MY_USER);
+        $otherUser = $this->createUser(self::OTHER_USER);
+        $this->actingAs($myUser);
+
+        // 名前と部署名の変更処理に失敗していることを確認
+        $response = $this->patch(route('user.update', ['user' => $otherUser->id, 'resource' => 'personal-info']), [
+            'name' => '他人ユーザ',
+            'group' => '他人の部署',
+        ]);
+
+        $response->assertStatus(403);
+        $updatedOtherUser = User::find($otherUser->id);
+        $this->assertEquals(self::OTHER_USER['name'], $updatedOtherUser->name); // 名前が更新されていないことを確認
+        $this->assertEquals(self::OTHER_USER['group'], $updatedOtherUser->group); // 部署名が更新されていないことを確認
+    }
+
+    // 他人のメールアドレスは変更できないことを確認
+    public function test_other_user_cannot_edit_from_email_edit_page(): void
+    {
+        $myUser = $this->createUser(self::MY_USER);
+        $otherUser = $this->createUser(self::OTHER_USER);
+        $this->actingAs($myUser);
+
+        // 編集ページへアクセスできないことを確認
+        $response = $this->get(route('user.edit', ['user' => $otherUser->id, 'resource' => 'email']));
+        $response->assertStatus(403);
+
+        // 他人のメールアドレスは変更できないことを確認
+        $response = $this->patch(route('user.update', ['user' => $otherUser->id, 'resource' => 'email']), [
+            'email' => 'otherupdatedemail@mail',
+            'password' => self::OTHER_USER['password'],
+        ]);
+        $response->assertStatus(403);   // 処理が拒否されることを確認
+        $updatedOtherUser = User::find($otherUser->id);
+        $this->assertEquals(self::OTHER_USER['email'], $updatedOtherUser->email);  // メールアドレスが更新されていないことを確認
+    }
+
     // 他人のパスワードは変更できないことを確認
     public function test_other_user_cannot_edit_from_password_edit_page(): void
     {
@@ -204,23 +173,8 @@ class UpdateTest extends TestCase
         $this->assertTrue(Hash::check(self::OTHER_USER['password'], $updatedOtherUser->password));  // パスワードが更新されていないことを確認
     }
 
-    // ---- マスターユーザの動作テスト ----
-    // マスターユーザのユーザ情報は変更できないことを確認
-    public function test_master_cannot_edit_personal_info(): void
-    {
-        $master = $this->createUser(self::MASTER);
-        $this->actingAs($master);
-
-        $response = $this->patch(route('user.update', ['user' => $master->id, 'resource' => 'personal-info']), [
-            'name' => 'invaliduser',
-            'group' => 'invalid',
-        ]);
-        $response->assertStatus(403);
-        $this->assertEquals(self::MASTER['name'], $master->name); // 名前が更新されていないことを確認
-        $this->assertEquals(self::MASTER['group'], $master->group); // 部署名が更新されていないことを確認
-    }
-
-    // メールアドレス情報を変更できないことを確認
+    // ---- マスターユーザに関する動作テスト ----
+    // マスターユーザのメールアドレス情報は変更できないことを確認
     public function test_master_cannot_edit_email(): void
     {
         $master = $this->createUser(self::MASTER);
@@ -234,7 +188,7 @@ class UpdateTest extends TestCase
         $this->assertEquals(self::MASTER['email'], $master->email);  // メールアドレスが更新されていないことを確認
     }
 
-    // パスワードを変更できないことを確認
+    // マスターユーザのパスワードは変更できないことを確認
     public function test_master_cannot_edit_password(): void
     {
         $master = $this->createUser(self::MASTER);

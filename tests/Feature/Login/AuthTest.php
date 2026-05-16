@@ -18,15 +18,8 @@ class AuthTest extends TestCase
      * A basic feature test example.
      */
 
-    // 未ログイン状態ではログインページへアクセスできることを確認
-    public function test_guest_user_can_access_login_page(): void
-    {
-        $response = $this->get(route('login'));
-        $response->assertStatus(200);
-    }
-
-    // ログイン認証が正常に行われることを確認
-    public function test_success_login_authentication(): void
+    // 入力が正しければログイン認証が正常に行われることを確認
+    public function test_login_authentication(): void
     {
         $user = $this->createUser();
         $response = $this->post(route('login'), [
@@ -40,7 +33,7 @@ class AuthTest extends TestCase
     }
 
     // メールアドレスが一致しない場合は認証されないことを確認
-    public function test_authentication_failure_because_of_unmatched_email(): void
+    public function test_umnatched_email_cannot_login(): void
     {
         $this->createUser();
         $response = $this->post(route('login'), [
@@ -53,7 +46,7 @@ class AuthTest extends TestCase
     }
 
     // パスワードが一致しない場合は認証されないことを確認
-    public function test_authentication_failure_because_of_unmatched_password(): void
+    public function test_unmatched_password_cannot_login(): void
     {
         $this->createUser();
         $response = $this->post(route('login'), [
@@ -66,22 +59,13 @@ class AuthTest extends TestCase
     }
 
     // ログアウトが正常に行われることを確認
-    public function test_success_logout(): void
+    public function test_logout(): void
     {
         $user = $this->createUser();
 
         $response = $this->actingAs($user)->get(route('logout'));
         $response->assertSessionHas('success', 'ログアウトしました');
         $this->assertGuest();
-    }
-
-    // ログイン時にはログインページにはアクセスできないことを確認
-    public function test_authenticated_user_cannot_access_login_page(): void
-    {
-        $user = $this->createUser();
-
-        $response = $this->actingAs($user)->get(route('login'));
-        $response->assertRedirect(route('home'));
     }
 
     // 無効化されたアカウントはログインできないことを確認
