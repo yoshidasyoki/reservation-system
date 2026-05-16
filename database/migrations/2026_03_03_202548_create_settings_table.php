@@ -2,8 +2,8 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
@@ -21,10 +21,10 @@ return new class extends Migration
         });
 
         // is_selectedが2つ以上trueにならないようにするための追加設定
-        DB::statement("
+        DB::statement('
             CREATE UNIQUE INDEX only_one_true
             ON settings ((CASE WHEN is_selected = 1 THEN 1 END))
-        ");
+        ');
     }
 
     /**

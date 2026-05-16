@@ -2,13 +2,11 @@
 
 namespace Tests\Feature\Reservation;
 
-use App\Models\User;
 use App\Models\Reservation;
+use App\Models\User;
 use Database\Seeders\SettingSeeder;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class CancelTest extends TestCase
@@ -38,7 +36,6 @@ class CancelTest extends TestCase
         $user = $this->createUser(self::MY_USER);
         $this->actingAs($user);
         $reservation = $this->setReservationRecode($user->id);
-        $res = Reservation::findOrfail($reservation->id);
 
         $response = $this->delete(route('reservation.destroy', $reservation->id));
 
@@ -124,13 +121,14 @@ class CancelTest extends TestCase
         ];
 
         $params = array_merge($default, $option);
+
         return Reservation::create($params);
     }
 
     // 予約処理時にsettingsテーブルが必要となるのでその作成用のメソッド
     private function createSettingTable(): void
     {
-        $settingSeeder = new SettingSeeder();
+        $settingSeeder = new SettingSeeder;
         $settingSeeder->run();
     }
 }

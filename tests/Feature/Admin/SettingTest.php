@@ -2,14 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\User;
-use App\Models\Reservation;
 use App\Models\Setting;
+use App\Models\User;
 use Database\Seeders\SettingSeeder;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class SettingTest extends TestCase
@@ -148,7 +145,7 @@ class SettingTest extends TestCase
 
     private function createSettingTable(): void
     {
-        $settingSeeder = new SettingSeeder();
+        $settingSeeder = new SettingSeeder;
         $settingSeeder->run();
     }
 }

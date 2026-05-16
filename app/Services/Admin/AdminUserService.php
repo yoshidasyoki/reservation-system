@@ -2,15 +2,14 @@
 
 namespace App\Services\Admin;
 
-use App\Models\User;
 use App\Exceptions\FormErrorMsgException;
-
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\DB;
+use App\Models\User;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\App;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Str;
 
 class AdminUserService
 {
@@ -27,13 +26,14 @@ class AdminUserService
     public function updateRole(User $user, array $form): void
     {
         // 分離レベルを変更するとテスト時のみエラーとなる
-        if (!App::environment('testing')) {
+        // （本番環境ではSERIALIZABLEとしても正常に動作することは手動で確認済み）
+        if (! App::environment('testing')) {
             DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         }
         DB::transaction(function () use ($form, $user) {
             $user->update($form);
             $hasAdminAccount = User::where('role', 'admin')->exists();
-            if (!$hasAdminAccount) {
+            if (! $hasAdminAccount) {
                 throw new FormErrorMsgException('role', '管理者が0人となるため処理を実行できません');
             }
         });

@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers;
 
-use App\Http\Requests\ReservationRequests\ReservationRequest;
-use App\Http\Requests\ReservationRequests\FetchRequest;
-
-use App\Services\ReservationService;
-use App\Models\Reservation;
-
 use App\Exceptions\OverlappingReservationException;
+use App\Http\Requests\ReservationRequests\FetchRequest;
+use App\Http\Requests\ReservationRequests\ReservationRequest;
+use App\Models\Reservation;
+use App\Services\ReservationService;
 use Exception;
-
-use Illuminate\Support\Facades\Log;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 
 class ReservationController extends Controller
 {
@@ -45,6 +42,7 @@ class ReservationController extends Controller
     public function index(Request $request)
     {
         $userId = Auth::id();
+
         return view('reservation.index', [
             'reservations' => $this->reservationService->findReservationsByUser($userId, $request->input('sort'), $request->input('order')),
         ]);
@@ -118,6 +116,7 @@ class ReservationController extends Controller
         $this->authorize('update', $reservation);
 
         $reservationData = $this->reservationService->convertToViewForm($reservation);
+
         return view('reservation.edit', $reservationData);
     }
 

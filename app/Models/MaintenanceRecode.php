@@ -3,8 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
+/**
+ * @property-read MaintenanceCategory $maintenanceCategory
+ */
 class MaintenanceRecode extends Model
 {
     use SoftDeletes;
@@ -24,12 +28,12 @@ class MaintenanceRecode extends Model
         ];
     }
 
-    public function user()
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
     }
 
-    public function maintenanceCategory()
+    public function maintenanceCategory(): BelongsTo
     {
         return $this->belongsTo(MaintenanceCategory::class);
     }

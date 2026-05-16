@@ -2,21 +2,20 @@
 
 namespace App\View\Components\Sidebars;
 
-use Closure;
-
 use App\Services\Admin\AdminHomeService;
 use App\Services\Admin\MaintenanceService;
-
-use \Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Support\Facades\Gate;
+use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\View\Component;
 
 class AdminSidebar extends Component
 {
     public bool $hasPendingReservation;
+
     public string $maintenanceNotificationLevel;
-    public string $isAdmin;
+
+    public bool $isAdmin;
 
     /**
      * Create a new component instance.
@@ -24,8 +23,7 @@ class AdminSidebar extends Component
     public function __construct(
         private AdminHomeService $adminHomeService,
         private MaintenanceService $maintenanceService
-    )
-    {
+    ) {
         $this->hasPendingReservation = $this->checkExistPendingReservation();
         $this->maintenanceNotificationLevel = $this->judgeMaintenanceNotification();
         $this->isAdmin = Gate::allows('access-admin-only');
@@ -38,6 +36,7 @@ class AdminSidebar extends Component
         if ($pendingReservations->total() > 0) {
             $hasPendingReservations = true;
         }
+
         return $hasPendingReservations;
     }
 
@@ -51,22 +50,29 @@ class AdminSidebar extends Component
         } elseif ($this->isContainStatusNear($nozzleReplace['status'], $regularCheck['status'])) {
             return 'caution';
         }
+
         return 'ok';
     }
 
     private function isContainStatusOver(string ...$statuses): bool
     {
         foreach ($statuses as $status) {
-            if ($status === 'over') return true;
+            if ($status === 'over') {
+                return true;
+            }
         }
+
         return false;
     }
 
     private function isContainStatusNear(string ...$statuses): bool
     {
         foreach ($statuses as $status) {
-            if ($status === 'near') return true;
+            if ($status === 'near') {
+                return true;
+            }
         }
+
         return false;
     }
 

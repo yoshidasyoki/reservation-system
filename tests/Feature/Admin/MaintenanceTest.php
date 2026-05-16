@@ -2,14 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\User;
-use App\Models\Reservation;
 use App\Models\MaintenanceRecode;
+use App\Models\User;
 use Database\Seeders\MaintenanceCategorySeeder;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class MaintenanceTest extends TestCase
@@ -295,6 +292,7 @@ class MaintenanceTest extends TestCase
         ];
 
         $params = array_merge($default, $option);
+
         return MaintenanceRecode::create($params);
     }
 
@@ -315,7 +313,7 @@ class MaintenanceTest extends TestCase
     // メンテナンス処理時にmaintenance_categoriesテーブルが必要となるのでその作成用のメソッド
     private function createMainenanceCategoryTable(): void
     {
-        $maintenanceCategorySeeder = new MaintenanceCategorySeeder();
+        $maintenanceCategorySeeder = new MaintenanceCategorySeeder;
         $maintenanceCategorySeeder->run();
     }
 }

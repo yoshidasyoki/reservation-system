@@ -2,18 +2,15 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\FormErrorMsgException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateUserRoleRequest;
-use App\Http\Requests\UserRequests\UpdateRequest;
-use App\Services\Admin\AdminUserService;
 use App\Models\User;
-use App\Exceptions\FormErrorMsgException;
-
+use App\Services\Admin\AdminUserService;
 use Exception;
-
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AdminUserController extends Controller
 {
@@ -127,6 +124,7 @@ class AdminUserController extends Controller
 
         try {
             $user->delete();
+
             return to_route('admin.user.index')
                 ->with('success', '無効化が完了しました');
         } catch (Exception $e) {
@@ -147,8 +145,9 @@ class AdminUserController extends Controller
     {
         $user = User::findOrFail($id);
 
-        try{
+        try {
             $tempPass = $this->adminUserService->createTempPass($user);
+
             return view('admin.user.reset', [
                 'user' => $user,
                 'tempPass' => $tempPass,

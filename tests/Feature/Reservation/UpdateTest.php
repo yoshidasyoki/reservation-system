@@ -2,14 +2,11 @@
 
 namespace Tests\Feature\Reservation;
 
-use App\Models\User;
 use App\Models\Reservation;
+use App\Models\User;
 use Database\Seeders\SettingSeeder;
-
-use Carbon\Carbon;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase
@@ -78,7 +75,7 @@ class UpdateTest extends TestCase
         ]);
         $secondReservation = $this->setReservationRecode($user->id, [
             'start' => now()->addDay()->setTime(15, 0, 0),  // テスト実行日の翌日の15:00:00から
-            'end' => now()->addDay()->setTime(17, 0, 0)     // テスト実行日の翌日の17:00:00まで
+            'end' => now()->addDay()->setTime(17, 0, 0),     // テスト実行日の翌日の17:00:00まで
         ]);
 
         $options = [
@@ -206,6 +203,7 @@ class UpdateTest extends TestCase
         'role' => 'master',
         'group' => 'masteruser',
     ];
+
     private function createUser(array $userData): User
     {
         return User::create([
@@ -231,6 +229,7 @@ class UpdateTest extends TestCase
         ];
 
         $params = array_merge($default, $option);
+
         return Reservation::create($params);
     }
 
@@ -278,7 +277,7 @@ class UpdateTest extends TestCase
     // 予約処理時にsettingsテーブルが必要となるのでその作成用のメソッド
     private function createSettingTable(): void
     {
-        $settingSeeder = new SettingSeeder();
+        $settingSeeder = new SettingSeeder;
         $settingSeeder->run();
     }
 }

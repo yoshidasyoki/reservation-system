@@ -17,6 +17,7 @@ class AdminPageMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         Gate::authorize('access-admin-or-master');
+
         return $next($request);
     }
 }

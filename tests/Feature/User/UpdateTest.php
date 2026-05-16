@@ -3,10 +3,8 @@
 namespace Tests\Feature\User;
 
 use App\Models\User;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class UpdateTest extends TestCase
@@ -227,6 +225,7 @@ class UpdateTest extends TestCase
         'role' => 'master',
         'group' => 'masteruser',
     ];
+
     private function createUser(array $userData): User
     {
         return User::create([

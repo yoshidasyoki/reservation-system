@@ -4,16 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\MaintenanceRequest;
-use App\Services\Admin\MaintenanceService;
-use App\Models\MaintenanceRecode;
 use App\Models\MaintenanceCategory;
+use App\Models\MaintenanceRecode;
+use App\Services\Admin\MaintenanceService;
 use Exception;
-use UnhandledMatchError;
-
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Http\Request;
-
+use UnhandledMatchError;
 
 class MaintenanceController extends Controller
 {
@@ -43,6 +41,16 @@ class MaintenanceController extends Controller
 
             return to_route('admin.maintenance.checklist')
                 ->with('success', '記録を保存しました');
+        } catch (UnhandledMatchError $e) {
+            Log::error('[admin-maintenance] store by checklist', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'resource' => $request->query('resource'),
+                'exception' => $e,
+            ]);
+
+            return to_route('admin.maintenance.checklist')
+                ->with('failure', '不正なリクエストです');
         } catch (Exception $e) {
             Log::error('[admin-maintenance] store by checklist', [
                 'admin_user_id' => Auth::id(),
@@ -55,6 +63,7 @@ class MaintenanceController extends Controller
                 ->with('failure', '処理に失敗しました');
         }
     }
+
     /**
      * Display a listing of the resource.
      */
@@ -63,6 +72,7 @@ class MaintenanceController extends Controller
         $maintenanceRecodes = MaintenanceRecode::with(['user', 'maintenanceCategory'])
             ->orderBy('maintenance_date', 'desc')
             ->paginate(10);
+
         return view('admin.maintenance.index', [
             'maintenanceRecodes' => $maintenanceRecodes,
         ]);
@@ -74,6 +84,7 @@ class MaintenanceController extends Controller
     public function create()
     {
         $categories = MaintenanceCategory::whereNot('is_auto_check', true)->get();
+
         return view('admin.maintenance.create', [
             'categories' => $categories,
         ]);
@@ -115,6 +126,7 @@ class MaintenanceController extends Controller
     public function show(string $id)
     {
         $maintenanceRecode = MaintenanceRecode::with(['user', 'maintenanceCategory'])->findOrFail($id);
+
         return view('admin.maintenance.show', [
             'maintenanceRecode' => $maintenanceRecode,
         ]);

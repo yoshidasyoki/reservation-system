@@ -4,12 +4,11 @@ namespace App\Services\Admin;
 
 use App\Models\Reservation;
 use Exception;
-
-use \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AdminReservationService
 {
-    public function findReservations(?string $sort = '', ?string $order): LengthAwarePaginator
+    public function findReservations(?string $sort, ?string $order): LengthAwarePaginator
     {
         $reservations = Reservation::with('user')
             ->where('end', '>', now())
@@ -43,7 +42,7 @@ class AdminReservationService
         } elseif ($status === 'rejected') {
             return '予約を拒否しました。';
         } else {
-            throw new Exception();
+            throw new Exception;
         }
     }
 }

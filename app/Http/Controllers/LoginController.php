@@ -2,18 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\FormErrorMsgException;
 use App\Http\Requests\LoginRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
 use App\Services\LoginService;
-
 use Exception;
-use App\Exceptions\FormErrorMsgException;
 use Illuminate\Http\Request;
-
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 
 class LoginController extends Controller
 {
@@ -35,12 +33,13 @@ class LoginController extends Controller
                 $user->update(['temp_pass' => null]);
 
                 $request->session()->regenerate();
+
                 return redirect()->intended(route('home'))
                     ->with('success', 'ログインに成功しました');
             }
 
             return redirect()->route('login')->withErrors([
-                'login' => 'メールアドレスまたはパスワードに誤りがあります'
+                'login' => 'メールアドレスまたはパスワードに誤りがあります',
             ])->withInput();
         } catch (Exception $e) {
             Log::error('[login] auth process', [
@@ -69,28 +68,29 @@ class LoginController extends Controller
 
         try {
             $user = User::where('email', $form['email'])->first();
-            if (!$user) {
+            if (! $user) {
                 throw new FormErrorMsgException('email', '照合に失敗しました');
             }
 
-            if (!Hash::check($form['temp_pass'], $user->temp_pass)) {
+            if (! Hash::check($form['temp_pass'], $user->temp_pass)) {
                 throw new FormErrorMsgException('temp_pass', '仮パスワードの値が異なります');
             }
 
             $setData = [
                 'password' => Hash::make($form['password']),
-                'temp_pass' => null
+                'temp_pass' => null,
             ];
             $user->update($setData);
 
             return to_route('login')->with('success', '再設定が完了しました');
 
-        } catch(FormErrorMsgException $e) {
+        } catch (FormErrorMsgException $e) {
             return to_route('login.reset')->withErrors([$e->getName() => $e->getMessage()])->withInput();
-        } catch(Exception $e) {
+        } catch (Exception $e) {
             Log::error('[login] password reset', [
                 'exception' => $e,
             ]);
+
             return to_route('login.reset')->with('failure', '処理に失敗しました')->withInput();
         }
     }

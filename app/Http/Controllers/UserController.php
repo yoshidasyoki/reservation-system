@@ -2,19 +2,16 @@
 
 namespace App\Http\Controllers;
 
+use App\Exceptions\FormErrorMsgException;
 use App\Http\Requests\UserRequests\CreateRequest;
 use App\Http\Requests\UserRequests\UpdateRequest;
 use App\Models\User;
 use App\Services\UserService;
-
 use Exception;
-use UnhandledMatchError;
-use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use App\Exceptions\FormErrorMsgException;
-
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
+use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
+use UnhandledMatchError;
 
 class UserController extends Controller
 {
@@ -56,7 +53,7 @@ class UserController extends Controller
                 ->with('success', '登録が完了しました');
         } catch (Exception $e) {
             Log::error('[user] create new user', [
-                'exception' => $e
+                'exception' => $e,
             ]);
 
             return back()
@@ -87,8 +84,8 @@ class UserController extends Controller
         $resource = $request->query('resource');
 
         $whiteLists = ['personal-info', 'email', 'password'];
-        if (!in_array($resource, $whiteLists)) {
-            throw new NotFoundHttpException();
+        if (! in_array($resource, $whiteLists)) {
+            throw new NotFoundHttpException;
         }
 
         return view("user.edit.$resource", ['user' => $user]);
@@ -114,11 +111,10 @@ class UserController extends Controller
 
             return to_route('user.show', $id)->with('success', '更新しました');
         } catch (UnhandledMatchError $e) {
-
             Log::error('[user] update user by invalid request parameter', [
                 'user_id' => $id,
                 'resource' => $request->query('resource'),
-                'exception' => $e
+                'exception' => $e,
             ]);
 
             return back()
@@ -132,7 +128,7 @@ class UserController extends Controller
             Log::error('[user] update user', [
                 'resource' => $request->query('resource'),
                 'user_id' => $id,
-                'exception' => $e
+                'exception' => $e,
             ]);
 
             return back()

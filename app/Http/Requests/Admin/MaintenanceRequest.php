@@ -27,7 +27,7 @@ class MaintenanceRequest extends FormRequest
             'maintenance_date' => [
                 'required',
                 'date',
-                Rule::date()->beforeOrEqual(now()->format('Y-m-d H:i'))
+                Rule::date()->beforeOrEqual(now()->format('Y-m-d H:i')),
             ],
             'maintenance_category_id' => ['required', 'integer'],
             'comment' => ['max:250'],

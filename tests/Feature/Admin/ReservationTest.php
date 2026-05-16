@@ -2,13 +2,11 @@
 
 namespace Tests\Feature\Admin;
 
-use App\Models\User;
 use App\Models\Reservation;
+use App\Models\User;
 use Database\Seeders\SettingSeeder;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class ReservationTest extends TestCase
@@ -160,13 +158,14 @@ class ReservationTest extends TestCase
         ];
 
         $params = array_merge($default, $option);
+
         return Reservation::create($params);
     }
 
     // 予約処理時にsettingsテーブルが必要となるのでその作成用のメソッド
     private function createSettingTable(): void
     {
-        $settingSeeder = new SettingSeeder();
+        $settingSeeder = new SettingSeeder;
         $settingSeeder->run();
     }
 }

@@ -22,7 +22,7 @@ class SettingService
 
     private function makeUpdateData(array $form): array
     {
-        if ($form['is_auto_approval'] === "1") {
+        if ($form['is_auto_approval'] === '1') {
             return [
                 'is_selected' => true,
                 'approval_condition' => 'auto',
@@ -30,9 +30,9 @@ class SettingService
         }
 
         return [
-            'is_selected'=> true,
+            'is_selected' => true,
             'approval_condition' => $form['approval_condition'],
-            'approval_threshold_days' => $form['approval_threshold_days']??null,
+            'approval_threshold_days' => $form['approval_threshold_days'] ?? null,
         ];
     }
 
