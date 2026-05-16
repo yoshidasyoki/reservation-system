@@ -25,6 +25,24 @@
                 <span class="text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->email }}</span>
             </div>
 
+            @if ($user->id !== Auth::id() && $user->role !== 'master')
+                <div>
+                    <div class="flex">
+                        <span class="text-gray-600">仮パスワード：</span>
+
+                        <form action="{{ route('admin.user.reset', $user->id) }}" method="POST">
+                            @csrf
+                            <button type="submit" class="text-sky-600 cursor-pointer hover:underline">
+                                <span>発行操作</span>
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            </button>
+                        </form>
+
+                    </div>
+                    <p class="text-sm text-gray-600">※ 利用者よりパスワードの再設定依頼があった場合に使用してください</p>
+                </div>
+            @endif
+
             <div class="my-8 space-y-5 border border-gray-400 rounded p-6">
 
                 <h2>権限設定</h2>
@@ -56,6 +74,24 @@
 
             </div>
 
+            @if ($user->id !== Auth::id() && $user->role !== 'master')
+                <div class="my-8">
+                    <div class="flex">
+                        <span class="text-gray-600">アカウントの無効化：</span>
+
+                        <form action="{{ route('admin.user.destroy', $user->id) }}" method="POST">
+                            @csrf
+                            @method('DELETE')
+                            <button type="submit"
+                                class="text-red-600 cursor-pointer hover:underline js-disable-account-confirm">
+                                <span>実行する</span>
+                            </button>
+                        </form>
+
+                    </div>
+                    <p class="text-sm text-gray-600">※ 一度無効化したアカウントは復元できません</p>
+                </div>
+            @endif
 
             <div class="flex justify-between gap-3 w-full">
                 @if ($user->id === Auth::id() || $user->role === 'master')
@@ -66,7 +102,7 @@
                     <a href="{{ route('admin.user.index') }}" class="w-1/2 text-sm text-center cancel-btn">
                         戻る
                     </a>
-                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">権限設定へ</a>
+                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">編集画面へ</a>
                 @endif
             </div>
 

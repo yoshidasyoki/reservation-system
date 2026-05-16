@@ -19,7 +19,7 @@ export class Confirm {
       },
       {
         elsName: '.js-disable-account-confirm',
-        message: 'アカウントを無効化します。よろしいでしょうか？'
+        message: 'アカウントを無効化します。よろしいでしょうか？\n※ 一度無効化したアカウントは復元できません！'
       }
     ];
   }

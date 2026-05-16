@@ -85,7 +85,7 @@ class UserPolicy
 
     public function disableAccount(User $user, User $model): bool
     {
-        // マスターユーザのアカウントは失効不可とする
+        // マスターユーザのアカウントは無効化できないよう制御
         if ($model->role === 'master') {
             return false;
         }
