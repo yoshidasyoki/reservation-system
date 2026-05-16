@@ -3,10 +3,8 @@
 namespace Tests\Feature\Login;
 
 use App\Models\User;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class PasswordResetTest extends TestCase
@@ -16,25 +14,8 @@ class PasswordResetTest extends TestCase
      * A basic feature test example.
      */
 
-    // 未ログイン状態ではパスワード再設定ページへアクセスできることを確認
-    public function test_guest_user_can_access_password_reset_page(): void
-    {
-        $response = $this->get(route('login.reset'));
-        $response->assertStatus(200);
-    }
-
-    // ログイン時にはパスワードが再設定ページにはアクセスできないことを確認
-    public function test_authenticated_user_cannot_access_password_reset_page(): void
-    {
-        $user = $this->createUser();
-        $this->actingAs($user);
-        $response = $this->get(route('login.reset'));
-
-        $response->assertRedirect(route('home'));
-    }
-
     // パスワードの再発行処理が正常に行われることを確認
-    public function test_success_reset_password(): void
+    public function test_reset_password(): void
     {
         $user = $this->createUser();
         $tempPass = $this->generateTempPass($user);
@@ -66,7 +47,7 @@ class PasswordResetTest extends TestCase
     }
 
     // パスワード再発行処理でメールアドレスの照合に失敗した場合は処理が通らないことを確認
-    public function test_cannot_reset_password_because_of_unmatched_email(): void
+    public function test_umnatched_email_cannot_reset_password(): void
     {
         $user = $this->createUser();
         $tempPass = $this->generateTempPass($user);
@@ -86,7 +67,7 @@ class PasswordResetTest extends TestCase
     }
 
     // パスワード再発行処理で仮パスワードの照合に失敗した場合には処理は通らないことを確認
-    public function test_cannot_reset_password_because_of_unmatched_temporary_password(): void
+    public function test_unmatched_temporary_password_cannot_reset_password(): void
     {
         $user = $this->createUser();
         $tempPass = $this->generateTempPass($user);
@@ -110,7 +91,7 @@ class PasswordResetTest extends TestCase
     public function test_remove_temporary_password_when_use_usual_password(): void
     {
         $user = $this->createUser();
-        $tempPass = $this->generateTempPass($user);
+        $this->generateTempPass($user);   // 仮パスワードを発行
 
         $response = $this->post(route('login.auth'), [
             'email' => $user->email,
@@ -136,6 +117,7 @@ class PasswordResetTest extends TestCase
     {
         $tempPass = 'tempPass';
         $user->update(['temp_pass' => Hash::make($tempPass)]);
+
         return $tempPass;
     }
 

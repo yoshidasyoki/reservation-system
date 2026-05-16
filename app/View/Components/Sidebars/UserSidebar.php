@@ -2,14 +2,11 @@
 
 namespace App\View\Components\Sidebars;
 
-use Closure;
-
 use App\Services\Admin\AdminHomeService;
 use App\Services\Admin\MaintenanceService;
-use App\Models\Reservation;
-
-use Illuminate\Support\Facades\Auth;
+use Closure;
 use Illuminate\Contracts\View\View;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\View\Component;
 
 class UserSidebar extends Component
@@ -18,7 +15,9 @@ class UserSidebar extends Component
     // private MaintenanceService $maintenanceService;
 
     public bool $isLoggedIn;
+
     public bool $isAdmin;
+
     public bool $hasAdminNotification;
 
     /**
@@ -59,6 +58,7 @@ class UserSidebar extends Component
         ) {
             return true;
         }
+
         return false;
     }
 }

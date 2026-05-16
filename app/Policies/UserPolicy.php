@@ -3,7 +3,6 @@
 namespace App\Policies;
 
 use App\Models\User;
-use Illuminate\Auth\Access\Response;
 
 class UserPolicy
 {
@@ -86,7 +85,7 @@ class UserPolicy
 
     public function disableAccount(User $user, User $model): bool
     {
-        // マスターユーザのアカウントは失効不可とする
+        // マスターユーザのアカウントは無効化できないよう制御
         if ($model->role === 'master') {
             return false;
         }

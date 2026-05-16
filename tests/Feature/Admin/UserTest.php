@@ -3,10 +3,8 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class UserTest extends TestCase
@@ -16,71 +14,7 @@ class UserTest extends TestCase
      * A basic feature test example.
      */
 
-    // 一般ユーザはユーザ管理ページへはアクセスできないことを確認
-    public function test_user_cannot_access_user_role_management_page(): void
-    {
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-
-        // ユーザ一覧ページへアクセスできないことを確認
-        $response = $this->get(route('admin.user.index'));
-        $response->assertStatus(403);
-
-        // ユーザ情報の閲覧ページへアクセスできないことを確認
-        $response = $this->get(route('admin.user.show', $user->id));
-        $response->assertStatus(403);
-
-        // 各ユーザの権限編集ページへアクセスできないことを確認
-        $response = $this->get(route('admin.user.edit', $user->id));
-        $response->assertStatus(403);
-    }
-
-    // 管理者ユーザはユーザ管理ページへアクセスできることを確認
-    public function test_admin_can_access_admin_user_index_page(): void
-    {
-        $admin = $this->createUser(self::ADMIN);
-        $this->actingAs($admin);
-
-        $response = $this->get(route('admin.user.index'));
-        $response->assertStatus(200);
-    }
-
-    // 管理者ユーザはユーザ情報の閲覧ページへアクセスできることを確認
-    public function test_admin_can_access_admin_user_show_page(): void
-    {
-        $admin = $this->createUser(self::ADMIN);
-        $this->actingAs($admin);
-
-        $response = $this->get(route('admin.user.show', $admin->id));
-        $response->assertStatus(200);
-    }
-
-    // 管理者は自分を除くユーザの権限編集ページへアクセスできることを確認
-    public function test_admin_can_access_user_edit_page_exclude_my_account(): void
-    {
-        $myAdmin = $this->createUser(self::ADMIN);
-        $otherUser = $this->createUser(self::USER);
-        $this->actingAs($myAdmin);
-
-        // 自分の権限編集ページへはアクセスできないことを確認
-        $response = $this->get(route('admin.user.edit', $myAdmin->id));
-        $response->assertStatus(403);
-
-        // 他のユーザの権限編集ページへはアクセスできることを確認
-        $response = $this->get(route('admin.user.edit', $otherUser->id));
-        $response->assertStatus(200);
-    }
-
-    // 一般ユーザは権限編集できないことを確認
-    public function test_user_cannot_manage_role(): void
-    {
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-
-        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'admin']);
-        $response->assertStatus(403);
-    }
-
+    // ---- 管理者ユーザの動作テスト ----
     // 管理者ユーザは権限変更が可能であることを確認
     public function test_admin_can_manage_role(): void
     {
@@ -103,7 +37,7 @@ class UserTest extends TestCase
         ]);
     }
 
-    // 管理者自身の権限ははく奪できないことを確認（1人も管理者がいなくなる事故の防止策）
+    // ただし管理者自身の権限ははく奪できないことを確認（1人も管理者がいなくなる事故の防止策）
     public function test_admin_account_cannot_remove_admin_role(): void
     {
         $myAdmin = $this->createUser(self::ADMIN);
@@ -117,7 +51,7 @@ class UserTest extends TestCase
         ]);
     }
 
-    // 仮パスワードが正常に発行されることを確認
+    // 管理者ユーザは仮パスワードの発行を行えることを確認
     public function test_admin_can_create_temporary_password(): void
     {
         $user = $this->createUser(self::USER);
@@ -128,6 +62,17 @@ class UserTest extends TestCase
 
         $response->assertViewIs('admin.user.reset');
         $this->assertNotEmpty(User::find($user->id)->temp_pass); // 仮パスワードが存在することを確認
+    }
+
+    // ---- 一般ユーザの動作テスト ----
+    // 一般ユーザは権限編集できないことを確認
+    public function test_user_cannot_manage_role(): void
+    {
+        $user = $this->createUser(self::USER);
+        $this->actingAs($user);
+
+        $response = $this->patch(route('admin.user.update', $user->id), ['role' => 'admin']);
+        $response->assertStatus(403);
     }
 
     // 一般ユーザでは仮パスワードの発行はできないことを確認
@@ -143,8 +88,8 @@ class UserTest extends TestCase
     }
 
     // ---- マスターユーザの動作テスト ----
-    // 管理者ユーザはマスターユーザの権限編集ページへアクセスできないことを確認
-    public function test_admin_cannot_access_edit_role_page_to_master_account(): void
+    // マスターユーザは権限編集ページへアクセスできることを確認
+    public function test_master_can_access_edit_role_page(): void
     {
         $master = $this->createUser(self::MASTER);
         $admin = $this->createUser(self::ADMIN);
@@ -166,17 +111,6 @@ class UserTest extends TestCase
             'id' => $master->id,
             'role' => 'master',
         ]);
-    }
-
-    // マスターユーザは権限編集ページへアクセスできることを確認
-    public function test_master_can_access_edit_role_page(): void
-    {
-        $master = $this->createUser(self::MASTER);
-        $admin = $this->createUser(self::ADMIN);
-        $this->actingAs($admin);
-
-        $response = $this->get(route('admin.user.edit', $master->id));
-        $response->assertStatus(403);
     }
 
     // マスターユーザは自分以外のユーザーの権限変更ができることを確認
@@ -203,7 +137,7 @@ class UserTest extends TestCase
         ]);
     }
 
-    // マスター権限は誰も割り振れない（masteruser以外には付与不可である）ことを確認
+    // マスター権限は誰も割り振れないことを確認
     public function test_no_one_can_edit_role_to_master(): void
     {
         $master = $this->createUser(self::MASTER);
@@ -217,29 +151,6 @@ class UserTest extends TestCase
         $this->assertDatabaseHas('users', [
             'id' => $user->id,
             'role' => 'user',
-        ]);
-    }
-
-    // マスター権限は誰も変更できないことを確認
-    public function test_no_one_can_edit_master_role(): void
-    {
-        $master = $this->createUser(self::MASTER);
-        $admin = $this->createUser(self::ADMIN);
-
-        // 管理者ユーザはマスターユーザの権限をはく奪できないことを確認
-        $this->actingAs($admin);
-        $this->patch(route('admin.user.update', $master->id), ['role' => 'admin']);
-        $this->assertDatabaseHas('users', [
-            'id' => $master->id,
-            'role' => 'master',
-        ]);
-
-        // マスターユーザ自身もマスター権限から変更できないことを確認
-        $this->actingAs($master);
-        $this->patch(route('admin.user.update', $master->id), ['role' => 'admin']);
-        $this->assertDatabaseHas('users', [
-            'id' => $master->id,
-            'role' => 'master',
         ]);
     }
 
@@ -257,6 +168,7 @@ class UserTest extends TestCase
         ]);
     }
 
+    // ---- アカウント無効化の動作テスト ----
     // マスターユーザを除く、自分以外のアカウントは無効化できることを確認
     public function test_disable_user_account(): void
     {

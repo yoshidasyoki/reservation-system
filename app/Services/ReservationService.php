@@ -2,16 +2,15 @@
 
 namespace App\Services;
 
+use App\Exceptions\OverlappingReservationException;
 use App\Models\Reservation;
 use App\Models\Setting;
-use App\Exceptions\OverlappingReservationException;
-
 use Carbon\Carbon;
-use Illuminate\Support\Facades\App;
-use Illuminate\Support\Facades\Gate;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 class ReservationService
 {
@@ -27,7 +26,7 @@ class ReservationService
     }
 
     // ---- ログインユーザの予約を一覧取得する処理（ReservationControllerの「index」に該当） ----
-    public function findReservationsByUser(string $userId, ?string $sort = '', ?string $order): LengthAwarePaginator
+    public function findReservationsByUser(string $userId, ?string $sort, ?string $order): LengthAwarePaginator
     {
         $reservations = Reservation::where('user_id', $userId)
             ->where('end', '>=', now());
@@ -52,12 +51,12 @@ class ReservationService
 
         // 分離レベルを変更するとテスト時のみエラーとなる
         // （本番環境ではSERIALIZABLEとしても正常に動作することは手動で確認済み）
-        if (!App::environment('testing')) {
+        if (! App::environment('testing')) {
             DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         }
         $reservation = DB::transaction(function () use ($form) {
             if ($this->hasOverlappingReservation($form)) {
-                throw new OverlappingReservationException();
+                throw new OverlappingReservationException;
             }
 
             return Reservation::create($form);
@@ -85,19 +84,20 @@ class ReservationService
             ],
         ];
     }
-    public function update(array $form, int $reservationId): void
+
+    public function update(array $form, string $reservationId): void
     {
         $form['status'] = $this->setStatus($form['start'], $form['end']);
         $form['run_time'] = $this->calcConvertToMinute($form['run_time_hour'], $form['run_time_minute']);
 
         // 分離レベルを変更するとテスト時のみエラーとなる
         // （本番環境ではSERIALIZABLEとしても正常に動作することは手動で確認済み）
-        if (!App::environment('testing')) {
+        if (! App::environment('testing')) {
             DB::statement('SET TRANSACTION ISOLATION LEVEL SERIALIZABLE');
         }
         DB::transaction(function () use ($form, $reservationId) {
             if ($this->hasOverlappingReservation($form, $reservationId)) {
-                throw new OverlappingReservationException();
+                throw new OverlappingReservationException;
             }
 
             $reservation = Reservation::findOrFail($reservationId);
@@ -145,7 +145,7 @@ class ReservationService
     // 入力欄の「●時間●●分」を分単位に変換する
     private function calcConvertToMinute($hour, $minute)
     {
-        return ($hour * 60 + $minute);
+        return $hour * 60 + $minute;
     }
 
     private function hasOverlappingReservation(array $form, string $reservationId = ''): bool

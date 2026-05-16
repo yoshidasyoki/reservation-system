@@ -1,21 +1,19 @@
 <?php
 
-use App\Http\Middleware\Admin\AdminHomeMiddleware;
-use App\Http\Middleware\AdminPageMiddleware;
-
-use App\Http\Controllers\UserController;
-use App\Http\Controllers\LoginController;
-use App\Http\Controllers\HomeController;
-use App\Http\Controllers\ReservationController;
-
 use App\Http\Controllers\Admin\AdminHomeController;
 use App\Http\Controllers\Admin\AdminReservationController;
-use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\AdminUserController;
+use App\Http\Controllers\Admin\MaintenanceController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\HomeController;
+use App\Http\Controllers\LoginController;
+use App\Http\Controllers\ReservationController;
+use App\Http\Controllers\UserController;
+use App\Http\Middleware\Admin\AdminHomeMiddleware;
 use App\Http\Middleware\Admin\AdminReservationMiddleware;
 use App\Http\Middleware\Admin\MaintenanceMiddleware;
 use App\Http\Middleware\Admin\SettingMiddleware;
+use App\Http\Middleware\AdminPageMiddleware;
 use App\Http\Middleware\UserPageMiddleware;
 use Illuminate\Support\Facades\Route;
 

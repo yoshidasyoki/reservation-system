@@ -2,9 +2,9 @@
 
 namespace App\Http\Requests\ReservationRequests;
 
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Carbon\Carbon;
 
 class ReservationRequest extends FormRequest
 {
@@ -59,7 +59,7 @@ class ReservationRequest extends FormRequest
             'end' => [
                 'required',
                 Rule::date()->after('start'),
-                Rule::date()->afterOrEqual(now()->format('Y-m-d H:i'))
+                Rule::date()->afterOrEqual(now()->format('Y-m-d H:i')),
             ],
             'is_maintenance' => ['boolean'],
             'run_time_hour' => ['required', 'integer', 'gte:0'],
@@ -115,6 +115,7 @@ class ReservationRequest extends FormRequest
             $this->dateFormat,
             "{$day} {$hour}:00"
         );
+
         return $date;
     }
 }

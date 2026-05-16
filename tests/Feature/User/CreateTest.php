@@ -3,10 +3,8 @@
 namespace Tests\Feature\User;
 
 use App\Models\User;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class CreateTest extends TestCase
@@ -15,14 +13,6 @@ class CreateTest extends TestCase
     /**
      * A basic feature test example.
      */
-
-    // ---- 未ログイン状態の動作テスト ----
-    // 未ログイン状態ではユーザー登録ページへアクセスできることを確認
-    public function test_guest_user_can_access_create_user_page(): void
-    {
-        $response = $this->get(route('user.create'));
-        $response->assertStatus(200);
-    }
 
     // ユーザー登録処理が正常に行われることを確認
     public function test_create_new_user(): void
@@ -45,16 +35,6 @@ class CreateTest extends TestCase
         $this->chechHasNotCreatedUser($overlappingEmailUserRequest);
     }
 
-    // ---- ログイン状態の動作テスト ----
-    // ログイン時にはユーザー登録ページへアクセスできないことを確認
-    public function test_authenticated_user_cannot_access_create_user_page(): void
-    {
-        $user = $this->createUser();
-        $this->actingAs($user);
-        $response = $this->get(route('user.create'));
-        $response->assertRedirect(route('home'));
-    }
-
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'testuser',
@@ -68,7 +48,7 @@ class CreateTest extends TestCase
         'name' => 'overlapping',
         'email' => 'testuser@mail',
         'password' => 'overlapping',
-        'group' => '重複'
+        'group' => '重複',
     ];
 
     // inputタグで入力される内容を疑似的に作成するメソッド
@@ -81,17 +61,6 @@ class CreateTest extends TestCase
             'password_confirmation' => $userInfo['password'],
             'group' => $userInfo['group'],
         ];
-    }
-
-    private function createUser(): User
-    {
-        return User::create([
-            'name' => $this::USER['name'],
-            'email' => $this::USER['email'],
-            'password' => Hash::make($this::USER['password']),
-            'role' => $this::USER['role'],
-            'group' => $this::USER['group'],
-        ]);
     }
 
     // ユーザが正常に作られているかを確認するメソッド

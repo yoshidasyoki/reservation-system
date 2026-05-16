@@ -4,14 +4,12 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReservationRequests\ReservationRequest;
-use App\Services\Admin\AdminReservationService;
 use App\Models\Reservation;
-
+use App\Services\Admin\AdminReservationService;
 use Exception;
-
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class AdminReservationController extends Controller
 {
@@ -26,8 +24,9 @@ class AdminReservationController extends Controller
     {
         $reservation = $this->adminReservationService
             ->findReservations($request->input('sort'), $request->input('order'));
+
         return view('admin.reservation.index', [
-            'reservations' => $reservation
+            'reservations' => $reservation,
         ]);
     }
 
@@ -61,6 +60,7 @@ class AdminReservationController extends Controller
     public function edit(string $id)
     {
         $reservation = Reservation::findOrfail($id);
+
         return view('admin.reservation.edit', ['reservation' => $reservation]);
     }
 

@@ -9,6 +9,7 @@ use Illuminate\View\Component;
 class StatusCard extends Component
 {
     public string $label;
+
     public string $status;
 
     /**
@@ -22,6 +23,7 @@ class StatusCard extends Component
             'pending' => '承認待',
             'approved' => '承認済',
             'rejected' => '非承認',
+            default => '未設定',
         };
     }
 

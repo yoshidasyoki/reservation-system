@@ -17,6 +17,7 @@ class AdminHomeMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         Gate::authorize('access-admin-only');
+
         return $next($request);
     }
 }

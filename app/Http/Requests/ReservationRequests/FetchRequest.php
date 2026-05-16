@@ -2,10 +2,9 @@
 
 namespace App\Http\Requests\ReservationRequests;
 
+use Carbon\Carbon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Carbon\Carbon;
-use Exception;
 
 class FetchRequest extends FormRequest
 {

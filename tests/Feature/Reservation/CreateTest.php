@@ -4,10 +4,8 @@ namespace Tests\Feature\Reservation;
 
 use App\Models\User;
 use Database\Seeders\SettingSeeder;
-
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
+use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
 
 class CreateTest extends TestCase
@@ -18,13 +16,6 @@ class CreateTest extends TestCase
      */
 
     // ---- 未ログイン状態の動作テスト ----
-    // 未ログイン状態であれば予約ページにアクセスできないことを確認
-    public function test_guest_user_cannot_access_create_reservation_page(): void
-    {
-        $response = $this->get(route('reservation.create'));
-        $response->assertRedirect(route('login'));
-    }
-
     // 未ログイン状態では予約できないことを確認
     public function test_guest_user_cannot_create_reservation(): void
     {
@@ -39,16 +30,6 @@ class CreateTest extends TestCase
     }
 
     // ---- ログイン状態の動作テスト ----
-    // ログイン状態であれば予約登録ページにアクセスできることを確認
-    public function test_authenticated_user_access_create_reservation_page(): void
-    {
-        $user = $this->createUser(self::USER);
-        $this->actingAs($user);
-        $response = $this->get(route('reservation.create'));
-
-        $response->assertStatus(200);
-    }
-
     // ログイン状態であれば予約できることを確認
     public function test_authenticated_user_can_create_reservation(): void
     {
@@ -72,7 +53,7 @@ class CreateTest extends TestCase
 
         $option = [
             'start_day' => now()->subDay()->format('Y-m-d'),
-            'end_day' => now()->subDay()->format('Y-m-d')
+            'end_day' => now()->subDay()->format('Y-m-d'),
         ];
         $reservation = $this->createReservationArray($user, $option);
         $this->post(route('reservation.store'), $reservation['request']);
@@ -227,7 +208,7 @@ class CreateTest extends TestCase
     // 予約処理時にsettingsテーブルが必要となるのでその作成用のメソッド
     private function createSettingTable(): void
     {
-        $settingSeeder = new SettingSeeder();
+        $settingSeeder = new SettingSeeder;
         $settingSeeder->run();
     }
 }

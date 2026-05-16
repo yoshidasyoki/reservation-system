@@ -3,27 +3,28 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\SettingRequest;
 use App\Models\Setting;
 use App\Services\Admin\SettingService;
-use App\Http\Requests\Admin\SettingRequest;
-
 use Exception;
-
-use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 
 class SettingController extends Controller
 {
     public function __construct(private SettingService $settingService) {}
+
     public function index()
     {
         $setting = Setting::where('is_selected', true)->first();
+
         return view('admin.setting.index', ['setting' => $setting]);
     }
 
     public function edit()
     {
         $setting = Setting::where('is_selected', true)->first();
+
         return view('admin.setting.edit', ['setting' => $setting]);
     }
 

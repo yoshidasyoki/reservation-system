@@ -26,7 +26,7 @@ class SettingRequest extends FormRequest
             'is_auto_approval' => ['required', 'boolean'],
         ];
 
-        if (!$this->input('is_auto_approval')) {
+        if (! $this->input('is_auto_approval')) {
             $rules['approval_condition'] = ['required', Rule::in(['all_approval', 'semi_approval'])];
         }
 

@@ -2,9 +2,8 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
-use Illuminate\Database\Seeder;
 use App\Models\Setting;
+use Illuminate\Database\Seeder;
 
 class SettingSeeder extends Seeder
 {
@@ -19,7 +18,7 @@ class SettingSeeder extends Seeder
                 'is_selected' => false,
                 'is_auto_approval' => true,
                 'approval_condition' => 'auto',
-                'approval_threshold_days' => null
+                'approval_threshold_days' => null,
             ],
             [
                 // 初期設定はすべて承認制として扱う形とする
@@ -35,7 +34,7 @@ class SettingSeeder extends Seeder
                 'is_auto_approval' => false,
                 'approval_condition' => 'semi_approval',
                 'approval_threshold_days' => 4,
-            ]
+            ],
         ]);
     }
 }

@@ -3,8 +3,7 @@
 namespace App\Services\Admin;
 
 use App\Models\Reservation;
-
-use \Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 class AdminHomeService
 {
