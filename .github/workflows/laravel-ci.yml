@@ -24,61 +24,53 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      # - name: Install and setup MySQL
-      #   uses: shogo82148/actions-setup-mysql@v1
-      #   with:
-      #     mysql-version: "${{ env.MYSQL_VERSION }}"
-      #     user: "${{ env.DB_USERNAME }}"
-      #     password: "${{ env.DB_PASSWORD }}"
-
-      # - name: Create database and user
-      #   run: |
-      #     mysql -uroot -e "SELECT VERSION();"
-
-      - name: Install Node.js
-        uses: actions/setup-node@v4
+      - name: Install and setup MySQL
+        uses: shogo82148/actions-setup-mysql@v1
         with:
-          node-version: '24.x'
+          mysql-version: "${{ env.MYSQL_VERSION }}"
+          user: "${{ env.DB_USERNAME }}"
+          password: "${{ env.DB_PASSWORD }}"
 
-      - name: Check Node.js version
-        run: node --version
+      - name: Create database and user
+        run: |
+          mysql -uroot -e "SELECT VERSION();"
 
-      - name: Check npm version
-        run: npm --version
+      - name: Install PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "${{ env.PHP_VERSION }}"
 
-      # - name: Install PHP
-      #   uses: shivammathur/setup-php@v2
-      #   with:
-      #     php-version: "${{ env.PHP_VERSION }}"
-
-      # - name: Install dependencies
-      #   run: composer install --no-progress --prefer-dist
+      - name: Install dependencies
+        run: composer install --no-progress --prefer-dist
 
 
-      # - name: Setup environment (edit .env file)
-      #   run: |
-      #     cp .env.example .env
-      #     cat <<'EOF' >> .env
-      #     DB_CONNECTION=${{ env.DB_CONNECTION }}
-      #     DB_HOST=${{ env.DB_HOST }}
-      #     DB_PORT=${{ env.DB_PORT }}
-      #     DB_DATABASE=${{ env.DB_DATABASE }}
-      #     DB_USERNAME=${{ env.DB_USERNAME }}
-      #     DB_PASSWORD=${{ env.DB_PASSWORD }}
-      #     MASTER_NAME=${{ env.MASTER_NAME }}
-      #     MASTER_PASSWORD=${{ env.MASTER_PASSWORD }}
-      #     MASTER_EMAIL=${{ env.MASTER_EMAIL }}
-      #     EOF
-      #     php artisan key:generate
+      - name: Setup environment (edit .env file)
+        run: |
+          cp .env.example .env
+          cat <<'EOF' >> .env
+          DB_CONNECTION=${{ env.DB_CONNECTION }}
+          DB_HOST=${{ env.DB_HOST }}
+          DB_PORT=${{ env.DB_PORT }}
+          DB_DATABASE=${{ env.DB_DATABASE }}
+          DB_USERNAME=${{ env.DB_USERNAME }}
+          DB_PASSWORD=${{ env.DB_PASSWORD }}
+          MASTER_NAME=${{ env.MASTER_NAME }}
+          MASTER_PASSWORD=${{ env.MASTER_PASSWORD }}
+          MASTER_EMAIL=${{ env.MASTER_EMAIL }}
+          EOF
+          php artisan key:generate
 
-      # - name: Migrate database
-      #   run: php artisan migrate
+      - name: Migrate database
+        run: php artisan migrate
 
-      # - name: Run PHPStan and Larastan
-      #   run: vendor/bin/phpstan analyse
+      - name: npm run build
+        run: npm run build
 
-      # - name: Run tests
-      #   run: php artisan test
+      - name: Run PHPStan and Larastan
+        run: vendor/bin/phpstan analyse
 
-      # - name: Run pint
-      #   run: vendor/bin/pint
+      - name: Run tests
+        run: php artisan test
+
+      - name: Run pint
+        run: vendor/bin/pint
