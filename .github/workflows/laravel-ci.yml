@@ -12,8 +12,8 @@ jobs:
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
-      DB_DATABASE: test
-      DB_USERNAME: test
+      DB_DATABASE: test_db
+      DB_USERNAME: test_user
       DB_PASSWORD: password
 
       # 初期ユーザのパラメータ定義
@@ -36,9 +36,8 @@ jobs:
         uses: shogo82148/actions-setup-mysql@v1
         with:
           mysql-version: "${{ env.MYSQL_VERSION }}"
-          user: "${{ env.DB_USERNAME }}"
-          password: "${{ env.DB_PASSWORD }}"
-
+          user: test
+          password: test
       - name: Create database and user
         run: |
           mysql -uroot -e "SELECT VERSION();"
