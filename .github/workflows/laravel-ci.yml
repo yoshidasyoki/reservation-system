@@ -8,6 +8,7 @@ jobs:
     env:
       PHP_VERSION: 8.5
       MYSQL_VERSION: 8.4
+      NODE_VERSION: 24.x
 
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
@@ -35,6 +36,12 @@ jobs:
         run: |
           mysql -uroot -e "SELECT VERSION();"
 
+      - name: Install Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "${{ env.NODE_VERSION }}"
+          cache: 'npm'
+
       - name: Install PHP
         uses: shivammathur/setup-php@v2
         with:
@@ -42,6 +49,14 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-progress --prefer-dist
+
+      - name: Cache vendor directory
+        uses: actions/cache@v4
+        with:
+          key: vendor-${{ runner.os }}-${{ hashFiles('**/composer.json')}}
+          path: vendor
+          restore-keys: |
+            vendor-${{ runner.os }}-
 
       - name: Setup environment (edit .env file)
         run: |
@@ -62,11 +77,8 @@ jobs:
       - name: Migrate database
         run: php artisan migrate
 
-      - name: Install Node.js and npm run build
-        uses: actions/setup-node@v4
-        with:
-          node-version: "24.x"
-      - run: npm install && npm run build
+      - name: npm run build
+        run: npm install && npm run build
 
       - name: Run PHPStan and Larastan
         run: vendor/bin/phpstan analyse
