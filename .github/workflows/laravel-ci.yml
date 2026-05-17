@@ -1,5 +1,4 @@
 name: Laravel CI
-
 on: push
 
 jobs:
