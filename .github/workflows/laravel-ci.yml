@@ -36,8 +36,9 @@ jobs:
         uses: shogo82148/actions-setup-mysql@v1
         with:
           mysql-version: "${{ env.MYSQL_VERSION }}"
-          user: test
-          password: test
+          user: "${{ env.DB_USERNAME }}"
+          password: "${{ env.DB_PASSWORD }}"
+
       - name: Create database and user
         run: |
           mysql -uroot -e "SELECT VERSION();"
