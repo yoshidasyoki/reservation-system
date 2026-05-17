@@ -24,27 +24,36 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
-      - name: Install and setup MySQL
-        uses: shogo82148/actions-setup-mysql@v1
+      # - name: Install and setup MySQL
+      #   uses: shogo82148/actions-setup-mysql@v1
+      #   with:
+      #     mysql-version: "${{ env.MYSQL_VERSION }}"
+      #     user: "${{ env.DB_USERNAME }}"
+      #     password: "${{ env.DB_PASSWORD }}"
+
+      # - name: Create database and user
+      #   run: |
+      #     mysql -uroot -e "SELECT VERSION();"
+
+      - name: Install Node.js
+        uses: actions/setup-node@v4
         with:
-          mysql-version: "${{ env.MYSQL_VERSION }}"
-          user: "${{ env.DB_USERNAME }}"
-          password: "${{ env.DB_PASSWORD }}"
+          node-version: '24.x'
 
-      - name: Create database and user
-        run: |
-          mysql -uroot -e "SELECT VERSION();"
-
-      - name: Install PHP
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: "${{ env.PHP_VERSION }}"
-
-      - name: Install dependencies
-        run: composer install --no-progress --prefer-dist
+      - name: Check Node.js version
+        run: node --version
 
       - name: Check npm version
         run: npm --version
+
+      # - name: Install PHP
+      #   uses: shivammathur/setup-php@v2
+      #   with:
+      #     php-version: "${{ env.PHP_VERSION }}"
+
+      # - name: Install dependencies
+      #   run: composer install --no-progress --prefer-dist
+
 
       # - name: Setup environment (edit .env file)
       #   run: |
