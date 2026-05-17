@@ -43,7 +43,6 @@ jobs:
       - name: Install dependencies
         run: composer install --no-progress --prefer-dist
 
-
       - name: Setup environment (edit .env file)
         run: |
           cp .env.example .env
@@ -63,10 +62,11 @@ jobs:
       - name: Migrate database
         run: php artisan migrate
 
-      - name: npm run build
-        run: |
-          npm install
-          npm run build
+      - name: Install Node.js and npm run build
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24.x"
+      - run: npm install && npm run build
 
       - name: Run PHPStan and Larastan
         run: vendor/bin/phpstan analyse
