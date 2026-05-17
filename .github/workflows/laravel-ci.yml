@@ -24,6 +24,14 @@ jobs:
     steps:
       - uses: actions/checkout@v5
 
+      - name: Cache vendor directory
+        uses: actions/cache@v4
+        with:
+          key: vendor-${{ runner.os }}-${{ hashFiles('**/composer.json')}}
+          path: vendor
+          restore-keys: |
+            vendor-${{ runner.os }}-
+
       - name: Install and setup MySQL
         uses: shogo82148/actions-setup-mysql@v1
         with:
@@ -48,14 +56,6 @@ jobs:
 
       - name: Install dependencies
         run: composer install --no-progress --prefer-dist
-
-      - name: Cache vendor directory
-        uses: actions/cache@v4
-        with:
-          key: vendor-${{ runner.os }}-${{ hashFiles('**/composer.json')}}
-          path: vendor
-          restore-keys: |
-            vendor-${{ runner.os }}-
 
       - name: Setup environment (edit .env file)
         run: |
