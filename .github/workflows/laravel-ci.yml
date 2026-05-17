@@ -64,7 +64,9 @@ jobs:
         run: php artisan migrate
 
       - name: npm run build
-        run: npm run build
+        run: |
+          npm install
+          npm run build
 
       - name: Run PHPStan and Larastan
         run: vendor/bin/phpstan analyse
