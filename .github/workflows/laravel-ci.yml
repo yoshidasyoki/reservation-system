@@ -1,5 +1,5 @@
 name: Laravel CI
-on: pull_request
+on: push
 
 jobs:
   laravel-test:
@@ -12,8 +12,8 @@ jobs:
       DB_CONNECTION: mysql
       DB_HOST: 127.0.0.1
       DB_PORT: 3306
-      DB_DATABASE: test_db
-      DB_USERNAME: test_user
+      DB_DATABASE: test
+      DB_USERNAME: test
       DB_PASSWORD: password
 
       # 初期ユーザのパラメータ定義
