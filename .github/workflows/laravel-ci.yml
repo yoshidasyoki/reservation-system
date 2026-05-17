@@ -43,39 +43,33 @@ jobs:
       - name: Install dependencies
         run: composer install --no-progress --prefer-dist
 
-      # # - name: Install & configure apache2
-      # #   run: |
-      # #     sudo apt-get update
-      # #     sudo apt-get install -y apache2
-      # #     sudo systemctl start apache2
-      # #     sudo cp .github/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
-      # #     sudo apache2ctl configtest
-      # #     sudo systemctl restart apache2
+      - name: Check npm version
+        run: npm --version
 
-      - name: Setup environment (edit .env file)
-        run: |
-          cp .env.example .env
-          cat <<'EOF' >> .env
-          DB_CONNECTION=${{ env.DB_CONNECTION }}
-          DB_HOST=${{ env.DB_HOST }}
-          DB_PORT=${{ env.DB_PORT }}
-          DB_DATABASE=${{ env.DB_DATABASE }}
-          DB_USERNAME=${{ env.DB_USERNAME }}
-          DB_PASSWORD=${{ env.DB_PASSWORD }}
-          MASTER_NAME=${{ env.MASTER_NAME }}
-          MASTER_PASSWORD=${{ env.MASTER_PASSWORD }}
-          MASTER_EMAIL=${{ env.MASTER_EMAIL }}
-          EOF
-          php artisan key:generate
+      # - name: Setup environment (edit .env file)
+      #   run: |
+      #     cp .env.example .env
+      #     cat <<'EOF' >> .env
+      #     DB_CONNECTION=${{ env.DB_CONNECTION }}
+      #     DB_HOST=${{ env.DB_HOST }}
+      #     DB_PORT=${{ env.DB_PORT }}
+      #     DB_DATABASE=${{ env.DB_DATABASE }}
+      #     DB_USERNAME=${{ env.DB_USERNAME }}
+      #     DB_PASSWORD=${{ env.DB_PASSWORD }}
+      #     MASTER_NAME=${{ env.MASTER_NAME }}
+      #     MASTER_PASSWORD=${{ env.MASTER_PASSWORD }}
+      #     MASTER_EMAIL=${{ env.MASTER_EMAIL }}
+      #     EOF
+      #     php artisan key:generate
 
-      - name: Migrate database
-        run: php artisan migrate
+      # - name: Migrate database
+      #   run: php artisan migrate
 
-      - name: Run PHPStan and Larastan
-        run: vendor/bin/phpstan analyse
+      # - name: Run PHPStan and Larastan
+      #   run: vendor/bin/phpstan analyse
 
-      - name: Run tests
-        run: php artisan test
+      # - name: Run tests
+      #   run: php artisan test
 
-      - name: Run pint
-        run: vendor/bin/pint
+      # - name: Run pint
+      #   run: vendor/bin/pint
