@@ -51,5 +51,8 @@ https://reserveapp.org
 ## ER図
 下記リンクで公開しています。
 
+<img width="761" height="584" alt="ER図-論理設計 drawio" src="https://github.com/user-attachments/assets/9c1052f7-f04c-4d4a-8886-e93d4d943641" />
+
+
 [ER図（論理設計・物理設計）](https://drive.google.com/file/d/1RG1alZbn001o3uttiWKOM1C-59qudipA/view?usp=sharing)
 
