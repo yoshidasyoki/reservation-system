@@ -39,4 +39,17 @@ https://reserveapp.org
 - PHPStan / Larastan
 - Pint
 
+## 主要な機能
+- ユーザ登録
+- 認証・認可
+- 権限操作
+- 予約作成 / 編集 / 削除
+- 承認フロー設定
+- メンテナンス管理
+- 重複予約防止
+
+## ER図
+下記リンクで公開しています。
+
+[ER図（論理設計・物理設計）](https://drive.google.com/file/d/1RG1alZbn001o3uttiWKOM1C-59qudipA/view?usp=sharing)
 
