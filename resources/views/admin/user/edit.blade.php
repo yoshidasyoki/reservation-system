@@ -28,22 +28,6 @@
                     class="cursor-not-allowed text-gray-600 border border-gray-400 rounded px-4 py-1 w-full">{{ $user->email }}</span>
             </div>
 
-            <div>
-                <div class="flex">
-                    <span class="text-gray-600">仮パスワード：</span>
-
-                    <form action="{{ route('admin.user.reset', $user->id) }}" method="POST">
-                        @csrf
-                        <button type="submit" class="text-sky-600 cursor-pointer hover:underline">
-                            <span>発行操作</span>
-                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
-                        </button>
-                    </form>
-
-                </div>
-                <p class="text-sm text-gray-600">※ 利用者よりパスワードの再設定依頼があった場合に使用してください</p>
-            </div>
-
             <form action="{{ route('admin.user.update', ['user' => $user->id]) }}" method="POST">
                 @csrf
                 @method('PATCH')
