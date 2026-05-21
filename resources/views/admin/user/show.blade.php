@@ -102,7 +102,7 @@
                     <a href="{{ route('admin.user.index') }}" class="w-1/2 text-sm text-center cancel-btn">
                         戻る
                     </a>
-                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">編集画面へ</a>
+                    <a href="{{ route('admin.user.edit', $user->id) }}" class="w-1/2 text-sm text-center exe-btn">権限設定へ</a>
                 @endif
             </div>
 
