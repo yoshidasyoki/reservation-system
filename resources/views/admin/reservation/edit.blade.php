@@ -71,10 +71,11 @@
                 <div class="flex justify-between gap-3 mt-8">
                     @csrf
                     @method('PATCH')
+                    <input type="hidden" name="start" value="{{ $reservation->start }}">
+                    <input type="hidden" name="end" value="{{ $reservation->end }}">
                     <button type="submit" name="status" value="rejected"
                         class="w-1/2 text-sm text-center cancel-btn js-reject-confirm">拒否</button>
-                    <button type="submit" name="status" value="approved"
-                        class="w-1/2 text-sm exe-btn">承認</button>
+                    <button type="submit" name="status" value="approved" class="w-1/2 text-sm exe-btn">承認</button>
                 </div>
             </form>
         </div>

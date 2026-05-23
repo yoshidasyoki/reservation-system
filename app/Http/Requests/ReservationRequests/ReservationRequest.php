@@ -21,6 +21,10 @@ class ReservationRequest extends FormRequest
 
     protected function prepareForValidation()
     {
+        if ($this->routeIs('admin.reservation.update')) {
+            return;
+        }
+
         $start = $this->generateDateStr(
             $this->input('start_day'),
             $this->input('start_hour'),
@@ -71,6 +75,8 @@ class ReservationRequest extends FormRequest
         // 以下はアクションに応じて追加のバリデーションルールを定義
         if ($this->routeIs('admin.reservation.update')) {
             $rules = [
+                'start' => ['required'],
+                'end' => ['required'],
                 'status' => [
                     'required',
                     Rule::in(['approved', 'rejected']),

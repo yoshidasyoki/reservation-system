@@ -42,6 +42,8 @@ class ReservationTest extends TestCase
         $reservation = $this->setReservationRecode($admin->id, ['status' => 'pending']);
 
         $response = $this->patch(route('admin.reservation.update', $reservation->id), [
+            'start' => $reservation->start,
+            'end' => $reservation->end,
             'status' => 'approved',
         ]);
 
@@ -49,6 +51,29 @@ class ReservationTest extends TestCase
         $this->assertDatabaseHas('reservations', [
             'id' => $reservation->id,
             'status' => 'approved',
+        ]);
+    }
+
+    // 管理者は承認ステータスを変更するときに重複予約が存在する場合はエラーメッセージが表示されることを確認
+    public function test_admin_cannot_set_reservation_approval_status_if_overlapping_reservation_exists(): void
+    {
+        $this->createSettingTable();
+        $admin = $this->createUser(self::ADMIN);
+        $this->actingAs($admin);
+        $rejectedReservation = $this->setReservationRecode($admin->id, ['status' => 'rejected']);
+        $approvedReservation = $this->setReservationRecode($admin->id, ['status' => 'approved']);
+
+        // 重複予約が存在する状態で承認ステータスを変更する
+        $response = $this->patch(route('admin.reservation.update', $rejectedReservation->id), [
+            'start' => $approvedReservation->start,
+            'end' => $approvedReservation->end,
+            'status' => 'approved',
+        ]);
+
+        $response->assertRedirect(route('admin.reservation.edit', $rejectedReservation->id));
+        $this->assertDatabaseHas('reservations', [
+            'id' => $rejectedReservation->id,
+            'status' => 'rejected',
         ]);
     }
 
