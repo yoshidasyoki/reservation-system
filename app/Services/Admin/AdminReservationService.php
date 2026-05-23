@@ -45,7 +45,7 @@ class AdminReservationService
         DB::transaction(function () use ($form, $id) {
             // 予約を承認する場合、既に承認された予約が存在しないか確認
             if (
-                $this->hasOtherUsersReservatioin($id, $form['start'], $form['end']) &&
+                $this->hasOtherReservation($id, $form['start'], $form['end']) &&
                 $form['status'] === 'approved'
             ) {
                 throw new OverlappingReservationException;
@@ -64,7 +64,7 @@ class AdminReservationService
         }
     }
 
-    private function hasOtherUsersReservatioin(string $reservationId, string $start, string $end): bool
+    private function hasOtherReservation(string $reservationId, string $start, string $end): bool
     {
         return Reservation::where('id', '!=', $reservationId)
             ->where('status', '<>', 'rejected')
