@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Exceptions\OverlappingReservationException;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\ReservationRequests\ReservationRequest;
 use App\Models\Reservation;
@@ -72,7 +73,7 @@ class AdminReservationController extends Controller
         $form = $request->validated();
 
         try {
-            $message = $this->adminReservationService->updateReservationStatus($id, $form['status']);
+            $message = $this->adminReservationService->updateReservationStatus($id, $form);
 
             Log::info('[admin-reservation] update reservation status', [
                 'admin_user_id' => Auth::id(),
@@ -81,6 +82,8 @@ class AdminReservationController extends Controller
             ]);
 
             return to_route('admin.reservation.index')->with('success', $message);
+        } catch (OverlappingReservationException) {
+            return to_route('admin.reservation.edit', $id)->with('failure', '重複予約が存在します')->withInput();
         } catch (Exception $e) {
             Log::error('[admin-reservation] update reservation status', [
                 'admin_user_id' => Auth::id(),
