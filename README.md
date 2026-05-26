@@ -40,22 +40,38 @@ https://reserveapp.org
 <img width="1916" height="1121" alt="image" src="https://github.com/user-attachments/assets/ee7a41ab-43a4-45e9-bf6d-614d10cc2b68" />
 
 ### メンテナンス管理機能
-部品交換や点検の時期についてはアプリが自動で算出を行ってくれます。  
-従来のスプレッドシートに記録をまとめる工程がなくなり、メンテナンス時期がすぐに分かるようになります。
+部品交換や点検の時期についてはアプリが自動で算出を行ってくれます。これによりメンテナンス時期がすぐに把握できるようなります。
 
 <img width="1917" height="1120" alt="image" src="https://github.com/user-attachments/assets/6e5bca94-5348-4c4d-a101-565899e9b944" />
 
-## 4. 使用技術
+## 4. 開発背景
+3Dプリンターの予約はoutlookで管理、メンテナンス管理はスプレッドシートに記録をつけて運用を行っていました。  
+しかし以下のような課題がありました。
+
+- 3Dプリンターの他部署利用者が増加したため自部署の利用者が制限されるようになった
+- スプレッドシートへの記録が面倒、転記を忘れてしまうこともあり運用面で課題があった
+
+これらの課題を解決するために、予約管理とメンテナンス管理を一元化したWebアプリを開発しました。
+
+## 5. 使用技術
 ### フロントエンド
 - HTML / Blade
 - TailwindCSS
 - JavaScript
 
-### バッグエンド
+### バックエンド
 - PHP 8.5
 - Laravel 13.x
 - MySQL 8.4
 - Apache
+
+### テスト
+LaravelのFeatureテストで主要機能の動作を確認済です。
+- 予約処理
+- 認可・認証処理
+- メンテナンス管理の処理
+
+また、GitHub Actionsによりプルリクエスト時に自動テストされるようにしています。
 
 ### インフラ
 - Docker
@@ -66,10 +82,10 @@ https://reserveapp.org
 - CI/CD（GitHub Actions）
 - CloudWatch
 
-## 5. ER図
+## 6. ER図
 <img width="2568" height="1151" alt="ER図-物理設計（テーブル設計）" src="https://github.com/user-attachments/assets/71243a00-af79-4468-b6e1-6cd9b5f4d051" />
 
-## 6. インフラ構成図
+## 7. インフラ構成図
 わかりやすさのため、一般利用者と開発者の2パターンに分けて構成図を記載します。
 
 ### 一般利用者
@@ -77,7 +93,7 @@ https://reserveapp.org
 
 - 通信のHTTPS化はプロキシサーバ構成で実装
 - 運用簡素化のためRDSを採用
-- メンテナンス性と障害性を考慮してWEBサーバ2台構成で運用
+- メンテナンス性と可用性を考慮してWEBサーバ2台構成で運用
 
 ### 開発者
 <img width="1110" height="770" alt="image" src="https://github.com/user-attachments/assets/e7347a4e-d894-416b-ae46-9de85e1497de" />
