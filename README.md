@@ -31,6 +31,8 @@
 
 ## ER図
 
+<img width="2568" height="1151" alt="ER図-物理設計（テーブル設計）" src="https://github.com/user-attachments/assets/71243a00-af79-4468-b6e1-6cd9b5f4d051" />
+
 
 ## インフラ構成図
 わかりやすさのため、一般利用者と開発者の2パターンに分けて構成図を記載します。
