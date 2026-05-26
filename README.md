@@ -1,58 +1,51 @@
-# 予約WEBアプリ Reservation-system
-3Dプリンターの予約管理とメンテナンス管理が行えるWEBアプリです。  
-一般ユーザと管理者ユーザの２権限に分かれており、それぞれ以下の操作を行うことができます。  
+# 3Dプリンター予約アプリ（サンプルサイト用）
+## 概要
+職場の業務効率化を目的に予約アプリを作成しました。  
+※ ここではサンプル用サイトのコードを管理
 
-- 一般ユーザ：予約の追加 / 編集 / 削除  
-- 管理者ユーザ：一般ユーザの機能 ＋ 予約承認 / メンテナンス管理
-
-## URL
-以下のURLからサービスにアクセスすることができます。
-
-https://reserveapp.org
-
-### テストアカウント
-以下のテストアカウントで動作を体験いただけます。
-
-| 権限 | メールアドレス | パスワード |
-|---|---|---|
-| 一般ユーザ | user@example.com | userpassword |
-| 管理者ユーザ | admin@example.com | adminpassword |
+管理している機械の予約管理やメンテナンス作業の業務負荷を削減するために、要件定義からデプロイまで一貫して開発を行いました。  
+なおアプリ開発に至った詳細な経緯や使用技術などは以下のQiita記事で解説しています。  
+[Laravel + AWSで予約アプリを作成してみた！（要件定義～デプロイまで）](https://qiita.com/yoshikingcorporation/private/32f25935eac79331a3d4
+)
 
 ## 使用技術
 ### フロントエンド
+- HTML / Blade
+- TailwindCSS
 - JavaScript
-- HTML / CSS （Tailwind CSS v4.x）
 
 ### バッグエンド
 - PHP 8.5
-- Laravel12.x 13.x
+- Laravel 13.x
 - MySQL 8.4
+- Apache
 
 ### インフラ
-- AWS EC2
-- Route53
-- Application Load Balancer
-- AWS Certificate Manager
-
-### CI/CD
-- GitHub Actions
-- PHPStan / Larastan
-- Pint
-
-## 主要な機能
-- ユーザ登録
-- 認証・認可
-- 権限操作
-- 予約作成 / 編集 / 削除
-- 承認フロー設定
-- メンテナンス管理
-- 重複予約防止
+- Docker
+- RDS
+- EC2（Amazon Linux 2023）
+- AWS Certificate Manager（ACM）
+- Application Load Balancer（ALB）
+- CI/CD（GitHub Actions）
+- CloudWatch
 
 ## ER図
-下記リンクで公開しています。
-
-<img width="761" height="584" alt="ER図-論理設計 drawio" src="https://github.com/user-attachments/assets/9c1052f7-f04c-4d4a-8886-e93d4d943641" />
 
 
-[ER図（論理設計・物理設計）](https://drive.google.com/file/d/1RG1alZbn001o3uttiWKOM1C-59qudipA/view?usp=sharing)
+## インフラ構成図
+わかりやすさのため、一般利用者と開発者の2パターンに分けて構成図を記載します。
+
+### 一般利用者
+<img width="1134" height="649" alt="image" src="https://github.com/user-attachments/assets/f69b154e-9f94-4164-b49f-1b81a9eee28e" />
+
+- 通信のHTTPS化はプロキシサーバ構成で実装
+- 運用簡素化のためRDSを採用
+- メンテナンス性と障害性を考慮してWEBサーバ2台構成で運用
+
+### 開発者
+<img width="1110" height="770" alt="image" src="https://github.com/user-attachments/assets/e7347a4e-d894-416b-ae46-9de85e1497de" />
+
+- GitHub ActionsによるCI/CDを実装
+- CloudWatchによるリソース監視・アラート通知を実装
+- WEBサーバはEC2インスタンスにDockerで環境構築を実施
 
