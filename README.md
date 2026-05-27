@@ -45,13 +45,12 @@ https://reserveapp.org
 <img width="1917" height="1120" alt="image" src="https://github.com/user-attachments/assets/6e5bca94-5348-4c4d-a101-565899e9b944" />
 
 ## 4. 開発背景
-3Dプリンターの予約はoutlookで管理、メンテナンス管理はスプレッドシートに記録をつけて運用を行っていました。  
-しかし以下のような課題がありました。
+従来は3Dプリンターの予約はoutlookで管理、メンテナンス管理はスプレッドシートに記録をつけて運用を行っていたのですが以下のような課題を抱えていました。
 
 - 3Dプリンターの他部署利用者が増加したため自部署の利用者が制限されるようになった
 - スプレッドシートへの記録が面倒、転記を忘れてしまうこともあり運用面で課題があった
 
-これらの課題を解決するために、予約管理とメンテナンス管理を一元化したWebアプリを開発しました。
+これらの課題を解決するために予約管理とメンテナンス管理を一元化したWebアプリを開発しました。
 
 ## 5. 使用技術
 ### フロントエンド
@@ -101,3 +100,61 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 - GitHub ActionsによるCI/CDを実装
 - CloudWatchによるリソース監視・アラート通知を実装
 - WEBサーバはEC2インスタンスにDockerで環境構築を実施 
+
+## 8. 環境構築の方法
+最後にローカル環境での環境構築（=開発環境の環境構築）方法を紹介します。  
+なお手順簡略化のため今回は`sail`で開発環境を構築しました。
+
+### 環境変数の設定
+ローカル上の任意のディレクトリに移動して、`dev`ブランチの内容をクローンします。完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。  
+`sail`起動には
+
+この状態でのファイル構成は以下のように
+ファイル構成は以下のようになっています（主なもののみ抜粋）。
+
+```bash
+.
+├── README.md
+├── .env.example
+├── app
+│   ├── Exceptions
+│   │   ├── FormErrorMsgException.php
+│   │   └── OverlappingReservationException.php
+│   ├── Http
+│   │   ├── Controllers
+│   │   │   └── # アプリのロジック処理を管理
+│   │   └── Requests
+│   │       └── # バリデーションチェック処理
+│   ├── Models
+│   │   └── DBモデルを管理
+│   └── Services
+│       └── # ロジック処理の詳細を記述
+├── compose.yaml
+├── composer.json
+├── composer.lock
+├── database
+│   ├── migrations
+│   │   └── # マイグレーション実行ファイルを格納
+│   └── seeders
+│       └── # DB初期データ作成ファイルを格納
+├── package-lock.json
+├── package.json
+├── phpstan.neon
+├── phpunit.xml
+├── prod_files
+│   └── # 本番環境用のdocker情報等を格納（開発環境下では使用しない）
+├── resources
+│   ├── css
+│   ├── js
+│   └── views
+│       └── # 各ページのBlade・HTMLコードを格納
+├── routes
+│   ├── console.php
+│   └── web.php
+├── tests
+│   └── # テストコードを格納
+└── vite.config.js
+```
+
+
+
