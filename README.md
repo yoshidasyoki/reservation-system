@@ -102,22 +102,43 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 - WEBサーバはEC2インスタンスにDockerで環境構築を実施 
 
 ## 8. 環境構築の方法
-最後にローカル環境での環境構築（=開発環境の環境構築）方法を紹介します。  
+最後にローカル環境での環境構築の方法を紹介します。  
 なお手順簡略化のため今回は`sail`で開発環境を構築しました。
 
 ### 環境変数の設定
-ローカル上の任意のディレクトリに移動して、`dev`ブランチの内容をクローンします。完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。  
-`sail`起動には
+ローカル上の任意のディレクトリに移動してソースコードをクローンします。完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。  
+主要なディレクトリ・ファイルの構成は以下のようになっています。
 
-この状態でのファイル構成は以下のように
-
-
+```bash
+.
+├── README.md
+├── .env.example
+├── app
+├── compose.yaml
+├── composer.json
+├── composer.lock
+├── database
+├── package-lock.json
+├── package.json
+├── phpstan.neon
+├── phpunit.xml
+├── prod_files
+├── resources
+├── routes
+├── tests
+└── vite.config.js
 ```
+
+環境変数の設定が必要になるので、`.env`ファイルを作成して必要なパラメータを追記していきます。
+
+```bash
+# .envファイルを作成
 cp .env.example .env
 
+# 編集モードでアクセス
 sudo vim .env
->>>
-# DB部分書き換え
+
+# DBに関する設定部分は以下のように変更する
 DB_CONNECTION=mysql
 DB_HOST=mysql
 DB_PORT=3306
@@ -125,82 +146,47 @@ DB_DATABASE=laravel
 DB_USERNAME=sail
 DB_PASSWORD=password
 
-# docker内のファイル権限の設定
+# dockerコンテナ内の実行ユーザを指定（ローカル上と一致させる）
 WWWUSER=1000
 WWWGROUP=1000
 
-# 初期ユーザのパラメータ定義
+# 初期ユーザのパラメータ定義（パラメータ値は任意でOK）
 MASTER_NAME="master1234"
 MASTER_PASSWORD='master1234'
 MASTER_EMAIL='master1234@mail'
-<<<
+```
 
-(docker desktopを起動)
+### コンテナ起動
+次にコンテナを起動して`composer`と依存ライブラリのインストールを行います。
+
+```bash
+# コンテナの作成・起動
 docker compose up -d
 
 # composerインストール
 docker compose exec laravel.test composer install
 
+# 依存ライブラリのインストール
 sudo chown -R $(whoami):$(whoami) ./vendor/bin/sail
 ./vendor/bin/sail composer install
+```
 
+### アプリ側の設定
+Laravelとフロント側の設定を行います。
+
+#### Laravel設定
+```bash
+# アプリケーションキーを作成
 ./vendor/bin/sail artisan key:generate
 
+# DBテーブル作成と初期データ登録
 ./vendor/bin/sail artisan migrate
 ./vendor/bin/sail artisan db:seed
-
-./vendor/bin/sail npm install
-./vendor/bin/sail npm run build
 ```
 
-ホームディレクトリより`.bashrc`ファイルに編集モードでアクセス、以下の内容を追加するとエイリアス設定できる。
-```
-alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'
-```
-
-
-ファイル構成は以下のようになっています（主なもののみ抜粋）。
-
+#### フロントエンド設定
 ```bash
-.
-├── README.md
-├── .env.example
-├── app
-│   ├── Exceptions
-│   │   ├── FormErrorMsgException.php
-│   │   └── OverlappingReservationException.php
-│   ├── Http
-│   │   ├── Controllers
-│   │   │   └── # アプリのロジック処理を管理
-│   │   └── Requests
-│   │       └── # バリデーションチェック処理
-│   ├── Models
-│   │   └── DBモデルを管理
-│   └── Services
-│       └── # ロジック処理の詳細を記述
-├── compose.yaml
-├── composer.json
-├── composer.lock
-├── database
-│   ├── migrations
-│   │   └── # マイグレーション実行ファイルを格納
-│   └── seeders
-│       └── # DB初期データ作成ファイルを格納
-├── package-lock.json
-├── package.json
-├── phpstan.neon
-├── phpunit.xml
-├── prod_files
-│   └── # 本番環境用のdocker情報等を格納（開発環境下では使用しない）
-├── resources
-│   ├── css
-│   ├── js
-│   └── views
-│       └── # 各ページのBlade・HTMLコードを格納
-├── routes
-│   ├── console.php
-│   └── web.php
-├── tests
-│   └── # テストコードを格納
-└── vite.config.js
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run dev
 ```
+
