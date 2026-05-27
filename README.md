@@ -110,6 +110,55 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 `sail`起動には
 
 この状態でのファイル構成は以下のように
+
+
+```
+cp .env.example .env
+
+sudo vim .env
+>>>
+# DB部分書き換え
+DB_CONNECTION=mysql
+DB_HOST=mysql
+DB_PORT=3306
+DB_DATABASE=laravel
+DB_USERNAME=sail
+DB_PASSWORD=password
+
+# docker内のファイル権限の設定
+WWWUSER=1000
+WWWGROUP=1000
+
+# 初期ユーザのパラメータ定義
+MASTER_NAME="master1234"
+MASTER_PASSWORD='master1234'
+MASTER_EMAIL='master1234@mail'
+<<<
+
+(docker desktopを起動)
+docker compose up -d
+
+# composerインストール
+docker compose exec laravel.test composer install
+
+sudo chown -R $(whoami):$(whoami) ./vendor/bin/sail
+./vendor/bin/sail composer install
+
+./vendor/bin/sail artisan key:generate
+
+./vendor/bin/sail artisan migrate
+./vendor/bin/sail artisan db:seed
+
+./vendor/bin/sail npm install
+./vendor/bin/sail npm run build
+```
+
+ホームディレクトリより`.bashrc`ファイルに編集モードでアクセス、以下の内容を追加するとエイリアス設定できる。
+```
+alias sail='[ -f sail ] && bash sail || bash vendor/bin/sail'
+```
+
+
 ファイル構成は以下のようになっています（主なもののみ抜粋）。
 
 ```bash
@@ -155,6 +204,3 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 │   └── # テストコードを格納
 └── vite.config.js
 ```
-
-
-
