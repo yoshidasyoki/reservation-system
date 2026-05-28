@@ -108,7 +108,7 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 ### 環境変数の設定
 ローカル上の任意のディレクトリに移動してソースコードをクローンします。
 ```bash
-https://github.com/yoshidasyoki/reservation-system.git
+git clone https://github.com/yoshidasyoki/reservation-system.git
 ```
 
 完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。  
