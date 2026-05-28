@@ -207,7 +207,7 @@ reservation-system-mysql-1          mysql:8.4                      "docker-entry
 > ```bash
 > docker compose down -v && docker compose up -d
 > ```
-> でvolumeも削除するとうまくいきやすいです。その後
+> でvolumeも削除するとうまくいきやすいです。その後、
 > ```bash
 > docker compose ps
 > ```
@@ -239,5 +239,15 @@ reservation-system-mysql-1          mysql:8.4                      "docker-entry
 ```
 
 以上でローカル環境の構築は完了です。  
-この状態で`http://127.0.0.1`にアクセスするとアプリのトップ画面にアクセスできることが確認できると思います。
+この状態で、
+```
+http://127.0.0.1
+```
+にアクセスしてアプリのトップ画面にアクセスできていれば一連の作業は完了です。
 
+### トラブルシューティング
+> [!WARNING]
+> 環境構築時にトラブルが発生した場合はvolumeも含めて一度コンテナを削除してから再起動するとうまくいくことが多いです。
+> ```bash
+> docker compose down -v && docker compose up -d
+> ```
