@@ -207,8 +207,11 @@ reservation-system-mysql-1          mysql:8.4                      "docker-entry
 > ```bash
 > docker compose down -v && docker compose up -d
 > ```
-> でvolumeも削除するとうまくいきます。  
-> `docker ps`コマンドで都度状態を確認してSTATUSが`healthy`となったことを確認してから次の操作へ移行してください。
+> でvolumeも削除するとうまくいきやすいです。その後
+> ```bash
+> docker compose ps
+> ```
+> で再度都度状態を確認してSTATUSが`healthy`となったことを確認してから次の操作へ移行してください。
 
 #### Laravel設定
 **▸アプリケーションキーの作成**
