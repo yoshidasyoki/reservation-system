@@ -111,7 +111,11 @@ LaravelのFeatureテストで主要機能の動作を確認済です。
 git clone https://github.com/yoshidasyoki/reservation-system.git
 ```
 
-完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。  
+完了すると`reservation-system`というディレクトリが作成されるので`cd`コマンドでディレクトリ内へ移動します。
+```bash
+cd reservation-system
+```
+
 主要なディレクトリ・ファイルの構成は以下のようになっています。
 
 ```bash
@@ -134,15 +138,20 @@ git clone https://github.com/yoshidasyoki/reservation-system.git
 └── vite.config.js
 ```
 
-環境変数の設定が必要になるので、`.env`ファイルを作成して必要なパラメータを追記していきます。
+環境変数の設定を行っていきます。
 
+**▸`.env`ファイル作成**
 ```bash
-# .envファイルを作成
 cp .env.example .env
+```
 
-# 編集モードでアクセス
-sudo vim .env
+**▸必要箇所を変更・追加**
+```bash
+vim .env
+```
 
+※ 変更・追加内容はこちら
+```bash
 # DBに関する設定部分は以下のように変更する
 DB_CONNECTION=mysql
 DB_HOST=mysql
@@ -164,34 +173,68 @@ MASTER_EMAIL='master1234@mail'
 ### コンテナ起動
 次にコンテナを起動して`composer`と依存ライブラリのインストールを行います。
 
+**▸コンテナ起動**
 ```bash
-# コンテナの作成・起動
 docker compose up -d
+```
 
-# composerインストール
+**▸composerインストール**
+```bash
 docker compose exec laravel.test composer install
-
-# 依存ライブラリのインストール
-sudo chown -R $(whoami):$(whoami) ./vendor/bin/sail
-./vendor/bin/sail composer install
 ```
 
 ### アプリ側の設定
-Laravelとフロント側の設定を行います。
+Laravelとフロント側の設定を行います。  
+最初に権限を一部変更します。
+```bash
+sudo chown -R $(whoami):$(whoami) ./vendor
+```
+
+コンテナの起動状況を確認します。
+```bash
+docker ps
+```
+以下のようにDBコンテナ（mysql）のSTATUSが`healthy`となっていれば大丈夫です。
+
+```
+docker compose ps
+NAME                                IMAGE                          COMMAND                  SERVICE        CREATED          STATUS                    PORTS
+reservation-system-mysql-1          mysql:8.4                      "docker-entrypoint.s…"   mysql          45 seconds ago   Up 43 seconds (healthy)   0.0.0.0:3306->3306/tcp, [::]:3306->3306/tcp
+```
+
+> [!WARNING]
+> DBコンテナが落ちている場合はコンテナの再起動を行ってください。その際、
+> ```bash
+> docker compose down -v && docker compose up -d
+> ```
+> でvolumeも削除するとうまくいきます。  
+> `docker ps`コマンドで都度状態を確認してSTATUSが`healthy`となったことを確認してから次の操作へ移行してください。
 
 #### Laravel設定
+**▸アプリケーションキーの作成**
 ```bash
-# アプリケーションキーを作成
 ./vendor/bin/sail artisan key:generate
+```
 
-# DBテーブル作成と初期データ登録
-./vendor/bin/sail artisan migrate
-./vendor/bin/sail artisan db:seed
+**▸DBテーブルと初期データ作成**
+```bash
+./vendor/bin/sail artisan migrate --seed
 ```
 
 #### フロントエンド設定
+**▸npmインストール**
 ```bash
 ./vendor/bin/sail npm install
+```
+
+> [!WARNING]
+> `npm audit`の警告が出た場合は指示に従って追加パッケージをインストールしてください
+
+**▸フロントビルド**
+```bash
 ./vendor/bin/sail npm run dev
 ```
+
+以上でローカル環境の構築は完了です。  
+この状態で`http://127.0.0.1`にアクセスするとアプリのトップ画面にアクセスできることが確認できると思います。
 
