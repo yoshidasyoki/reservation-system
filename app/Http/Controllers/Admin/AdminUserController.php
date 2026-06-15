@@ -21,6 +21,10 @@ class AdminUserController extends Controller
      */
     public function index()
     {
+        Log::info('[view] access to admin.user.index', [
+            'admin_user_id' => Auth::id(),
+        ]);
+
         return view('admin.user.index', ['users' => $this->adminUserService->findUsers()]);
     }
 
@@ -48,6 +52,10 @@ class AdminUserController extends Controller
         $user = User::findOrFail($id);
         $this->authorize('adminView', $user);
 
+        Log::info('[view] access to admin.user.show', [
+            'admin_user_id' => Auth::id(),
+        ]);
+
         return view('admin.user.show', ['user' => $user]);
     }
 
@@ -58,6 +66,10 @@ class AdminUserController extends Controller
     {
         $user = User::findOrFail($id);
         $this->authorize('changeRole', $user);
+
+        Log::info('[view] access to admin.user.edit', [
+            'admin_user_id' => Auth::id(),
+        ]);
 
         return view('admin.user.edit', ['user' => $user]);
     }
@@ -125,6 +137,13 @@ class AdminUserController extends Controller
         try {
             $user->delete();
 
+            Log::info('[admin-user] account disable', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+            ]);
+
             return to_route('admin.user.index')
                 ->with('success', '無効化が完了しました');
         } catch (Exception $e) {
@@ -147,6 +166,13 @@ class AdminUserController extends Controller
 
         try {
             $tempPass = $this->adminUserService->createTempPass($user);
+
+            Log::info('[admin-user] password reset', [
+                'admin_user_id' => Auth::id(),
+                'admin_user_role' => Auth::user()->role,
+                'target_user_id' => $user->id,
+                'target_user_role' => $user->role,
+            ]);
 
             return view('admin.user.reset', [
                 'user' => $user,

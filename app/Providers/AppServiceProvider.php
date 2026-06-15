@@ -3,7 +3,10 @@
 namespace App\Providers;
 
 use App\Models\User;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -32,6 +35,11 @@ class AppServiceProvider extends ServiceProvider
         });
         Gate::define('access-master-only', function (User $user) {
             return $user->role === 'master';
+        });
+
+        // ログイン回数を制限
+        RateLimiter::for('login', function (Request $request) {
+            return Limit::perMinute(10);
         });
     }
 }

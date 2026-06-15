@@ -26,6 +26,14 @@
 <?php $__env->startSection('card-content'); ?>
 
     <form action="<?php echo e(route('user.store')); ?>" method="POST" class="my-6 space-y-2">
+        <div class="text-sm text-gray-500">
+            <p class="text-red-500">
+                <i class="fa-solid fa-circle-exclamation "></i>
+                <span>登録前に管理者へ連絡をお願いします</span>
+            </p>
+        </div>
+
+
         <?php echo csrf_field(); ?>
         <div>
             <label for="name" class="block text-sm text-gray-600 mb-1">

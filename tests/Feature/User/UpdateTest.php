@@ -58,7 +58,7 @@ class UpdateTest extends TestCase
         $this->actingAs($user);
 
         // 入力に誤りがある場合はエラーになることを確認
-        $newEmail = 'updatedemail@mail';
+        $newEmail = 'updatedemail-3Dprinter@mail';
         $response = $this->patch(route('user.update', ['user' => $user->id, 'resource' => 'email']), [
             'email' => $newEmail,
             'password' => 'falsepassword',  // パスワードが誤っている場合
@@ -141,7 +141,7 @@ class UpdateTest extends TestCase
 
         // 他人のメールアドレスは変更できないことを確認
         $response = $this->patch(route('user.update', ['user' => $otherUser->id, 'resource' => 'email']), [
-            'email' => 'otherupdatedemail@mail',
+            'email' => 'otherupdatedemail-3Dprinter@mail',
             'password' => self::OTHER_USER['password'],
         ]);
         $response->assertStatus(403);   // 処理が拒否されることを確認
@@ -179,7 +179,7 @@ class UpdateTest extends TestCase
         $this->actingAs($master);
 
         $response = $this->patch(route('user.update', ['user' => $master->id, 'resource' => 'email']), [
-            'email' => 'invalid@mail',
+            'email' => 'invalid-3Dprinter@mail',
             'password' => 'invalidpassword',
         ]);
         $response->assertStatus(403);   // 処理が拒否されることを確認
@@ -204,7 +204,7 @@ class UpdateTest extends TestCase
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const MY_USER = [
         'name' => 'myuser',
-        'email' => 'myuser@mail',
+        'email' => 'myuser-3Dprinter@mail',
         'password' => 'mypassword',
         'role' => 'user',
         'group' => 'テスト課',
@@ -212,7 +212,7 @@ class UpdateTest extends TestCase
 
     private const OTHER_USER = [
         'name' => 'otheruser',
-        'email' => 'otheruser@mail',
+        'email' => 'otheruser-3Dprinter@mail',
         'password' => 'otherpassword',
         'role' => 'user',
         'group' => 'テスト課',
@@ -220,7 +220,7 @@ class UpdateTest extends TestCase
 
     private const MASTER = [
         'name' => 'masteruser',
-        'email' => 'masteruser@mail',
+        'email' => 'masteruser-3Dprinter@mail',
         'password' => 'masterpassword',
         'role' => 'master',
         'group' => 'masteruser',
