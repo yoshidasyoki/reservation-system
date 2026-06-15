@@ -29,7 +29,8 @@ Route::get('/reservation/fetch', [ReservationController::class, 'fetchReservatio
 Route::get('/login', [LoginController::class, 'index'])->name('login')
     ->middleware('guest');
 Route::post('/login', [LoginController::class, 'auth'])->name('login.auth')
-    ->middleware('guest');
+    ->middleware('guest')
+    ->middleware(['throttle:login']);
 Route::get('/logout', [LoginController::class, 'logout'])->name('logout');
 Route::get('/login/password/reset', [LoginController::class, 'reset'])->name('login.reset')
     ->middleware('guest');

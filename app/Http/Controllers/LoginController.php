@@ -34,6 +34,10 @@ class LoginController extends Controller
 
                 $request->session()->regenerate();
 
+                Log::info('[login] success authorization', [
+                    'user_id' => Auth::id(),
+                ]);
+
                 return redirect()->intended(route('home'))
                     ->with('success', 'ログインに成功しました');
             }
@@ -50,6 +54,10 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
+        Log::info('[login] requested logout', [
+            'user_id' => Auth::id(),
+        ]);
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
@@ -83,7 +91,6 @@ class LoginController extends Controller
             $user->update($setData);
 
             return to_route('login')->with('success', '再設定が完了しました');
-
         } catch (FormErrorMsgException $e) {
             return to_route('login.reset')->withErrors([$e->getName() => $e->getMessage()])->withInput();
         } catch (Exception $e) {

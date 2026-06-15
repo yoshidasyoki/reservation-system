@@ -25,7 +25,7 @@ class CreateRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:50'],
             'group' => ['required', 'string', 'max:100'],
-            'email' => ['required', 'email', 'unique:users,email'],
+            'email' => ['required', 'email', 'regex:/^.+-3Dprinter@mail$/', 'unique:users,email'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ];
     }
@@ -40,6 +40,7 @@ class CreateRequest extends FormRequest
             'email.required' => 'メールアドレスは必須です。',
             'email.email' => '入力形式に誤りがあります。',
             'email.unique' => 'このメールアドレスは既に使用されています。',
+            'email.regex' => '指定された形式で入力してください',
             'password.required' => 'パスワードは必須です。',
             'password.min' => '8文字以上で入力してください。',
             'password.confirmed' => 'パスワードが一致しません。',

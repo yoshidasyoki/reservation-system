@@ -38,7 +38,7 @@ class CreateTest extends TestCase
     // ---- 以下はテストで共通使用するプロパティやメソッドを定義したもの ----
     private const USER = [
         'name' => 'testuser',
-        'email' => 'testuser@mail',
+        'email' => 'testuser-3Dprinter@mail',
         'password' => 'password',
         'role' => 'user',
         'group' => 'テスト課',
@@ -46,7 +46,7 @@ class CreateTest extends TestCase
 
     private const OVERLAPPING_EMAIL_USER = [
         'name' => 'overlapping',
-        'email' => 'testuser@mail',
+        'email' => 'testuser-3Dprinter@mail',
         'password' => 'overlapping',
         'group' => '重複',
     ];

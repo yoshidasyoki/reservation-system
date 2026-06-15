@@ -30,7 +30,7 @@ class UpdateRequest extends FormRequest
                 'group' => ['required', 'string', 'max:100'],
             ],
             'email' => [
-                'email' => ['required', 'email', 'unique:users,email'],
+                'email' => ['required', 'email', 'regex:/^.+-3Dprinter@mail$/', 'unique:users,email'],
                 'password' => ['required'],
             ],
             'password' => [
@@ -58,6 +58,7 @@ class UpdateRequest extends FormRequest
 
             'email.required' => 'メールアドレスは必須です。',
             'email.email' => '入力形式に誤りがあります。',
+            'email.regex' => '指定された形式で入力してください',
             'email.unique' => 'このメールアドレスは既に使用されています。',
 
             'password.required' => 'パスワードを設定してください。',
@@ -66,9 +67,6 @@ class UpdateRequest extends FormRequest
             'password.confirmed' => 'パスワードが一致しません。',
 
             'temp_pass.required' => '仮パスワードは必須です',
-
-            // 'role.required' => '権限選択は必須です',
-            // 'role.in' => '不正な値です',
         ];
     }
 }
